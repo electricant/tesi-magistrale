@@ -1,0 +1,370 @@
+%%
+% Capitolo 3: risultati
+%%
+\documentclass[tex/tesi.tex]{subfiles}
+
+\begin{document}
+\chapter{Risultati}
+
+In Figura~\ref{fig:final_schem} è mostrato lo schema elettrico finale per
+l'amplificatore, senza il circuito di polarizzazione che è già stato
+rappresentato in Figura~\ref{fig:bias_schem}.
+
+Si è scelta una topologia \emph{cascode} per far fronte all'instabilità dovuta
+all'interazione tra il carico e la capacità tra collettore e base dei transistor
+che realizzano la coppia differenziale. L'aggiunta dello stadio a base comune
+migliora l'isolamento tra ingresso e uscita e aumenta il guadagno del sistema, a
+tutto vantaggio della \gls{pae} che si avvicina all'efficenza di \emph{drain}.
+Questa scelta tuttavia riduce l'efficenza massima perché si riduce la
+massima tensione picco picco che l'amplificatore è in grado di produrre. Sempre
+grazie allo stadio di \emph{cascode} aumenta la resistenza di uscita dei
+transistor e dunque l'ipotesi effettuata nella sezione~\ref{sec:classJ}, che
+consiste nell'approssimare i dispositivi attivi con un generatore ideale di
+corrente, è meglio verificata.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.85\textwidth]{circuits/final_schem.pdf}
+	\caption{Schema elettrico definitivo, escludendo il circuito di
+		polarizzazione.}
+	\label{fig:final_schem}
+\end{figure}
+
+Il carico è sintetizzato dal trasformatore di uscita, dalla resistenza di carico
+R e dalle capacità $C_1$ e $C_2$. Tale trasformatore fornisce inoltre tensione e
+corrente al collettore dei transistor. Questo trasformatore è quello che occupa
+la maggiore area poiché deve sostenere, oltre alla corrente di polarizzazione,
+anche la corrente che viene trasferita al carico. Nel realizzarlo dunque si farà
+uso di piste di dimensioni generose e, dal lato connesso ai transistor, saranno
+messi in parallelo due strati di metallo.
+
+Il trasformatore di ingresso invece porta la tensione di ingresso da singola
+a differenziale, adatta l'amplificatore alla sorgente e fornisce la tensione di
+polarizzazione in base. In questo caso le correnti trasportate sono inferiori
+dunque anche le piste possono essere più sottili. L'induttanza al primario e al
+secondario necessarie all'adattamento sono molto diverse quindi il fattore di
+accoppiamento che si ottiene è piuttosto basso.
+
+\section{Forme d'onda}
+
+L'amplificatore è stato inizialmente caratterizzato sintetizzando il carico di
+uscita con un trasformatore ideale. L'unica non idealità era dovuta al fattore
+di accoppiamento $k = 0,7$ necessario per dar luogo alla parte induttiva
+dell'impedenza richiesta alla prima armonica.
+
+Le forme d'onda che risultano da questa prima simulazione sono mostrate in
+Figura~\ref{fig:real_waveform_id}. Si noti la similitudine tra questa figura e
+quella ricavata dall'analisi teorica (Figura~\ref{fig:waveformJ}).
+
+Come si può notare la differenza sostanziale tra le due forme d'onda, quella
+teorica e quella effettiva, sta nella minima tensione raggiunta al collettore che
+nel caso di transistor reali non può essere nulla, ma prossima a 200mV. Questo per
+non entrare nella regione di saturazione. Le altre discrepanze sono dovute al
+contenuto armonico della corrente di collettore che differisce dalle
+approssimazioni teoriche a causa della transcaratteristica non lineare dei
+dispositivi.
+
+Una volta certi che il circuito funzionasse correttamente, si sono aggiunte le
+non idealità. La più importante è rappresentata dal fattore di qualità $Q$
+finito che caratterizza i trasformatori reali. In particolare per la tecnologia
+integrata ci si aspetta un $Q$ piuttosto basso. Questo fenomeno è stato
+modellato con una resistenza posta in serie alle induttanze dei trasformatori,
+al primario e al secondario, tale da ottenere $Q=12$ alla frequenza di $10GHz$.
+
+La Figura~\ref{fig:real_waveform_finiteQ} mostra le forme d'onda che si
+ottengono tenendo conto delle non idealità di cui sopra. Si noti come l'aggiunta
+delle resistenze parassite sul carico ne modifichi l'andamento in frequenza,
+allontanandolo da quello previsto per la classe J ideale. La tensione in
+particolare non raggiunge più il limite della saturazione con derivata nulla,
+indice di una parte resistiva sub-ottima alla seconda armonica.
+
+\vfill
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{images/forme_onda_id.png}
+    \caption{Forme d'onda per il carico ideale.}
+    \label{fig:real_waveform_id}
+\end{figure}
+\vfill
+\clearpage
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{images/forme_onda_finiteQ.png}
+    \caption{Forme d'onda per il carico con fattore di qualità finito (Q = 12).}
+    \label{fig:real_waveform_finiteQ}
+\end{figure}
+
+\section{Trasformatore di ingresso}
+
+Poiché la \gls{pae} è influenzata dal guadagno complessivo del sistema,
+particolare attenzione deve essere posta nel realizzare l'adattamento in
+ingresso, al fine di trasferire all'amplificatore la massima potenza possibile.
+
+Per fare ciò si è previsto un trasformatore che porti la parte resistiva
+dell'impedenza di ingresso a $50\Omega$ e risuoni con la capacità
+base-emettitore dei transistor.
+
+Visto il comportamento non lineare dell'impedenza che si presenta guardando
+dentro la base del transistor, non è possibile realizzare un adattamento
+perfetto per qualsiasi potenza di ingresso. Si è deciso di concentrare gli
+sforzi nella più ampia gamma di variazione della potenza di ingresso
+nell'intorno del valore che garantisce la potenza nominale di uscita pari a
+20dBm. Tale valore è stato ricavato a partire dai grafici relativi al
+\emph{1dB compression point}.
+
+Nota la dimensione richiesta per l'induttanza al primario e al secondario si è
+progettato il \emph{layout} del trasformatore. Il componente, rappresentato in
+Figura~\ref{fig:xfrm_in}, ha una struttura ottagonale simmetrica con il primario
+posto all'interno delle due spire che realzzano il secondario. Un tale
+arrangiamento massimizza il fattore di accoppiamento e quindi riduce le perdite di
+potenza.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.65\textwidth]{images/xfrm_in.png}
+	\caption{Rappresentazione del trasformatore di ingresso.}
+	\label{fig:xfrm_in}
+\end{figure}
+
+Il trasformatore integrato è stato caratterizzato tramite la simulazione
+elettromagnetica 2.5D della struttura. Tale simulazione consiste in una
+risoluzione, tramite il calcolatore, delle equazioni del campo elettromagnetico
+in regime quasi statico a due dimensioni, tenendo conto anche delle correnti
+nella terza dimensione. Da essa risulta:
+\begin{itemize}
+	\item alla frequenza di $10GHz$:\\
+		$L_1 = 521pH$, $L_2 = 192pH$, $Q_1 = 19,6$, $Q_2 = 10,3$ e $k = 0,653$;
+	\item a $20GHz$:\\
+		$L_1 = 548pH$, $L_2 = 197pH$, $Q_1 = 25,1$, $Q_2 = 14,8$ e $k = 0,672$.
+\end{itemize}
+
+L'evoluzione completa dei parametri salienti di questo trasformatore al variare
+della frequenza è mostrata alle figure \ref{fig:xfrm_in_L}, \ref{fig:xfrm_in_Q}
+e \ref{fig:xfrm_in_k}.
+
+Le figure \ref{fig:real_s11} e \ref{fig:real_s1180} mostrano l'andamento del
+parametro $S_{11}$ dell'amplificatore alla temperatura rispettivamente di
+$27^oC$ e $80^oC$ per alcuni valori della potenza di ingresso che producono in
+uscita circa $20dBm$. Si noti come l'impedenza di ingresso vari sensibilmente in
+relazione all'ampiezza del segnale che pilota il sistema. Nonostante ciò come si
+evince dalle curve, l'adattamento è ben verificato su tutta la banda di
+interesse.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.85\textwidth]{images/xfrm_in_L.png}
+	\caption{Induttanze al primario e al secondario del trasformatore di
+		ingresso.}
+	\label{fig:xfrm_in_L}
+\end{figure}
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/xfrm_in_Q.png}
+	\caption{Fattore di qualità al primario e al secondario del trasformatore di
+		ingresso.}
+	\label{fig:xfrm_in_Q}
+\end{figure}
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/xfrm_in_k.png}
+	\caption{Fattore di accoppiamento del trasformatore di ingresso.}
+	\label{fig:xfrm_in_k}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{images/real_s11.png}
+    \caption{S11 per l'amplificatore alla temperatura di $27^oC$.}
+    \label{fig:real_s11}
+\end{figure}
+
+\clearpage
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{images/real_s1180.png}
+    \caption{S11 per l'amplificatore alla temperatura di $80^oC$.}
+    \label{fig:real_s1180}
+\end{figure}
+
+\section{Trasformatore di uscita}
+
+Per quanto riguarda il trasformatore di uscita, rappresentato in
+Figura~\ref{fig:xfrm_in}, anche per quest'ultimo si è scelta una struttura
+ottagonale simmetrica con il primario posto all'interno delle due spire che
+realzzano il secondario.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.65\textwidth]{images/xfrm_out.png}
+	\caption{Rappresentazione del trasformatore di uscita.}
+	\label{fig:xfrm_out}
+\end{figure}
+
+Il \emph{layout}, caratterizzato tramite la simulazione elettromagnetica ha
+mostrato:
+\begin{itemize}
+	\item a 10GHz:\\
+		$L_1 = 329pH$, $L_2 = 1,13nH$, $Q_1 = 16,8$, $Q_2 = 22,7$ e $k = 0,752$,
+	\item a 20GHz:\\
+		$L_1 = 398pH$, $L_2 = 1,45nH$, $Q_1 = 21,7$, $Q_2 = 22,9$ e $k = 0,803$.
+\end{itemize}
+
+Viste le difficoltà inerenti alla realizzazione di queste strutture in forma
+inteegrata si può concludere che i valori richiesti per il funzionamento in
+classe J sono approssimati in maniera adeguata. Le figure \ref{fig:xfrm_out_L},
+\ref{fig:xfrm_out_Q} e \ref{fig:xfrm_out_k} mostrano l'andamento dei parametri
+sopra riportati al variare della frequenza.
+
+\vfill
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/xfrm_out_L.png}
+	\caption{Induttanze al primario e al secondario del trasformatore di
+		uscita.}
+	\label{fig:xfrm_out_L}
+\end{figure}
+\vfill
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/xfrm_out_Q.png}
+	\caption{Fattore di qualità al primario e al secondario del trasformatore di
+		uscita.}
+	\label{fig:xfrm_out_Q}
+\end{figure}
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/xfrm_out_k.png}
+	\caption{Fattore di accoppiamento del trasformatore di uscita.}
+	\label{fig:xfrm_out_k}
+\end{figure}
+
+\section{Figure di merito}
+
+In generale l'amplificatore del presente lavoro ottiene delle prestazioni per
+quanto riguarda la \gls{pae} superiori a tutti gli altri amplificatori di
+comparabile potenza di uscita che sono stati recensiti.
+
+Come si vede dalle figure \ref{fig:real_pae27} e \ref{fig:real_pae80} la massima
+\emph{power added efficiency} raggiunta è pari al 35,8\%. Tale efficenza è
+raggiunta quando l'amplificatore produce i 20dBm nominali di potenza di uscita
+ed è mantenuta se la potenza di uscita aumenta.
+
+Alla temperatura di $80^oC$ il circuito continua a funzionare correttamente,
+seppure con un guadagno di potenza inferiore come si evince dalla
+Figura~\ref{fig:real_gp}. Questo fenomeno si riflette sulla massima \gls{pae}
+che dipende direttamente da esso. Conseguentemente la \gls{pae} cala al 31,9\%,
+valore comunque confrontabile con lo stato dell'arte.
+
+Per quanto riguarda la potenza di uscita essa è mostrata nelle figure
+\ref{fig:real_pout27} e \ref{fig:real_pout80}  al variare della potenza di
+ingresso. Tali immagini evidenziano inoltre il punto di compressione ad 1dB.
+
+Alla temperatura di $27^oC$ i 20dBm in uscita richiesti dalle specifiche si
+ottengono con un ingresso pari a $-4.5dBm$, il che corrisponde ad un guadagno di
+potenza di $24,5dB$. In compressione la potenza di uscita raggiunge invece i
+$22dBm$ con $-1dBm$ di potenza di ingresso.
+
+Dalle figure risulta inoltre evidente l'impatto del calo di guadagno ottenuto
+facendo lavorare il circuito ad $80^oC$. In tal caso la potenza richiesta si
+ottiene per un ingresso di $-1dBm$ quando l'amplificatore è entrato
+pesantemente in compressione. Il punto di compressione ad 1dB infatti si
+presenta con una potenza di ingresso di $-3dBm$ e di uscita di $19dBm$.
+Ciononostante le specifiche di progetto possono dirsi soddisfatte.
+
+Per quanto concerne la banda che garantisce la massima potenza di uscita, come
+si evince dalle figure \ref{fig:real_pout_fsweep27} e
+\ref{fig:real_pout_fsweep80} si ha che sia a $27^oC$ che ad $80^oC$ la banda
+offerta dal \gls{pa} sia superiore ad un GHz, a conferma del funzionamento a
+larga banda richiesto dallo standard \gls{5G} e descritto dal punto di vista
+teorico nel capitolo \ref{chap:theory}.
+
+Anche in questo caso si nota il calo di guadagno dovuto all'aumento della
+temperatura. Le due figure infatti sono state ottenute per lo stesso valore
+della potenza di ingresso. La figura relativa alla temperatura di $80^oC$ non è
+altro che una versione traslata in basso di quella a $27^oC$. Perciò la banda
+completa dell'amplificatore ($2GHz$) può essere riottenuta aumentando la potenza
+fornita in ingresso.
+
+Visto che il nuovo standard per le comunicazioni mobili fa uso anche della fase
+del segnale per trasmettere l'informazione, è importante caratterizzare
+l'amplificatore anche per quanto riguarda la distorsione che esso introduce
+sulla fase.
+
+In particolare nella Figura~\ref{fig:real_phase} è mostrato l'andamento della
+fase al variare della potenza di ingresso. In tale figura si nota che lo
+sfasamento è inizialmente basso ed ha un andamento pressoché costante. Quando
+l'amplificatore entra in compressione esso ha un aumento piuttosto repentino.
+La variazione tra minimo e massimo è di circa $6^o$ quando l'amplificatore
+lavora a $27^oC$ mentre è di circa $8^o$ quanto la temperatura viene portata a
+$80^oC$. Considerato che in fase di progetto non si sono utilizzati accorgimenti
+atti a correggere o eliminare la distorsione di tipo am-pm i valori ottenuti
+sono piuttosto validi.
+
+\vfill
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/real_pout27.png}
+    \caption{Potenza di uscita e \emph{1dB compression point} alla temperatura
+		di $27^oC$.}
+    \label{fig:real_pout27}
+\end{figure}
+\vfill
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/real_pout80.png}
+    \caption{Potenza di uscita e \emph{1dB compression point} alla temperatura
+		di $80^oC$.}
+    \label{fig:real_pout80}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/real_pae27.png}
+    \caption{\emph{Power added efficiency} alla temperatura
+		di $27^oC$.}
+    \label{fig:real_pae27}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/real_pae80.png}
+    \caption{\emph{Power added efficiency} alla temperatura
+		di $80^oC$.}
+    \label{fig:real_pae80}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/real_gp.png}
+    \caption{Guadagno di potenza al variare dell'ingresso.}
+    \label{fig:real_gp}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/real_phase.png}
+    \caption{Fase del segnale di uscita al variare dell'ingresso.}
+    \label{fig:real_phase}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{images/real_pout_fsweep.png}
+    \caption{Potenza di uscita al variare della frequenza alla temperatura di
+    	$27^oC$.}
+    \label{fig:real_pout_fsweep27}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{images/real_pout_fsweep80.png}
+    \caption{Potenza di uscita al variare della frequenza a $80^oC$}
+    \label{fig:real_pout_fsweep80}
+\end{figure}
+
+\end{document}

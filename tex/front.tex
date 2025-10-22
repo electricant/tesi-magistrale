@@ -1,0 +1,48 @@
+%%
+% Front Page
+%%
+\documentclass[tex/tesi.tex]{subfiles}
+
+\begin{document}
+\newgeometry{top=3cm, bottom=3cm, left=4cm, right=4cm}
+\begin{center}
+	\includegraphics[height=5cm]{images/logounipd} \\
+	\vspace{0.5cm}
+	Università degli Studi di Padova \\
+	\vspace{0.25cm}
+	Dipartimento di Ingegneria dell'Informazione \\
+	\vfill
+	\emph{Corso di laurea magistrale in Ingegneria Elettronica} \\
+	\vspace{0.25cm}
+	Tesi di laurea magistrale \\
+\begin{vplace} % center vertically
+	\large{\textbf{\textcolor{Maroon}{Progetto di un amplificatore di potenza
+		in classe J\\ in tecnologia bipolare}}}
+\end{vplace}
+\end{center}
+
+\vfill
+% minipage is a neat and easy trick to create two comumns
+\noindent
+\begin{minipage}{0.5\textwidth}
+\begin{flushleft}
+	\textit{Laureando} \\
+	\textbf{Paolo Scaramuzza}
+\end{flushleft}
+\end{minipage}
+\noindent
+\begin{minipage}{0.5\textwidth}
+\begin{flushright}
+	\textit{Relatore} \\
+	\textbf{Andrea Neviani}\\
+	\textit{Correlatore}\\
+	\textbf{Andrea Bevilacqua}
+\end{flushright}
+\end{minipage}
+
+\vfill
+\begin{center}
+\small{\textsc{Anno Accademico 2015-2016}}
+\end{center}
+\restoregeometry{}
+\end{document}

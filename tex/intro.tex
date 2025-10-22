@@ -1,0 +1,393 @@
+%%
+% Introduzione
+%%
+\documentclass[tex/tesi.tex]{subfiles}
+
+\begin{document}
+\chapter{Introduzione}
+Stando all'annuale \gls{vni} rilasciato dalla Cisco~\cite{Cisco14} l'esplosione
+della quantità di dati trasmessi tramite la rete mobile è un fatto assodato e
+la crescita è costante. Questo fenomeno è dovuto principalmente alla diffusione
+degli \emph{smartphone}, dei \emph{tablet} ed alle applicazioni dell'\gls{iot}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.6\textwidth]{images/5g_tasks.png}
+	\caption{Dispositivi e requisiti per l'infrastruttura del \gls{5G}
+		\cite{rohde-schwarz16}.}
+	\label{fig:5g_tasks}
+\end{figure}
+
+Oltre al volume dei dati, anche il numero di terminali e le velocità di
+trasferimento continueranno a crescere esponenzialmente~\cite{Andrews14}.
+Secondo una stima effettuata dalla Ericsson~\cite{Ericsson14} almeno 50 miliardi
+di dispositivi saranno connessi alla rete cellulare entro il 2020. Far fronte a
+una tale domanda sarà una sfida, soprattutto per quanto riguarda
+l'infrastruttura stessa della rete cellulare. Questa notevole crescita fa si
+che, entro il prossimo decennio, le reti mobili debbano essere in grado di
+fornire fino a 1000 volte la capacità delle soluzioni attuali~\cite{Rangan14}.
+
+Oggi lo standard \gls{lte} (4G) è diffuso e sta raggiungendo la maturità,
+tuttavia la crescita esponenziale di terminali e della quantità di dati pone in
+seria difficoltà tale standard. In particolare il solo miglioramento
+incrementale dello standard 4G non è in grado di far fronte all'elevato consumo
+di potenza e all'occupazione dello spettro in radiofrequenza~\cite{Cheng15,
+Wang14}. Per queste ed altre ragioni è stato proposto il \gls{5G}.
+
+Tra gli obiettivi fissati per il nuovo standard~\cite{Li15} si hanno:
+\begin{itemize}
+	\item Possibilità di accomodare dispositivi di diversa natura, ciascuno con
+		i propri requisiti. Ad esempio un nodo sensore per applicazioni
+		\gls{iot} non richiede velocità di trasferimento elevate, come nel caso
+		di un utente mobile, quanto piuttosto un consumo di potenza ridotto. La
+		stazione base deve quindi adattarsi alle richieste dell'applicazione.
+	\item Densità di connessioni pari ad 1 milione di utenti per chilometro
+		quadrato (10 volte la densità prevista dal 4G)
+	\item Latenze nell'ordine del millisecondo (un decimo rispetto al 4G)
+	\item Massimo \emph{throughput} pari a 10Gb/s (100 volte la velocità offerta
+		dal 4G)
+	\item Efficenza energetica 100 volte migliore rispetto al 4G
+\end{itemize}
+Per far fronte a tali ambiziosi obiettivi sono state proposte una serie di
+innovazioni a tutti i \emph{layer} della rete~\cite{Banelli14}. A spiccare
+sono in particolare~\cite{Boccardi14, Andrews14}:
+\begin{itemize}
+	\item Architettura \emph{device-centric}. Le comunicazioni non avvengono più
+		tra terminale e stazione base ma sono instradate, con diverse priorità,
+		verso diversi nodi della rete, siano essi la stazione base o altri
+		terminali.
+	\item Impiego della \gls{mmwave} per la trasmissione.
+	\item Elevato numero di antenne di piccole dimensioni (\emph{massive MIMO})
+		operanti in maniera da orientare il raggio trasmittente in una direzione
+		specifica (\emph{beamforming}).
+\end{itemize}
+
+La maggiore attenzione è rivolta certamente all'aumento della massima velocità
+di trasferimento che vede un incremento pari a 100 volte l'attuale offerta.
+Vista la situazione presente dello spettro in radiofrequenza che vede la scarsa
+disponibilità di canali con una banda sufficiente ad ospitare le trasmissioni
+del \gls{5G}, l'unico modo di ottenere i requisiti fissati è quello di
+sfruttare le frequenze a partire dai 10GHz, denominate \gls{mmwave}. In tale
+regione dello spettro si incontra una grande quantità di banda relativamente
+inutilizzata~\cite{Rappaport11, Khan11, Pi11}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/mmw_spectrum.png}
+    \caption{Allocazione dello spettro da 3GHz a 300GHz~\cite{Pi11}}
+    \label{fig:mmw_spectrum}
+\end{figure}
+
+Al momento della scrittura del presente elaborato il \gls{5G} è ancora in via di
+standardizzazione e le frequenze proposte vanno da 10GHz a 30GHz fino a 60GHz o
+addirittura 73GHz. La banda che più probabilmente verrà utilizzata è tra i 28GHz
+e i 30GHz~\cite{rohde-schwarz16}.
+
+La legge di Friis~\cite{Midrio03campi} afferma che l'attenuazione di spazio
+libero cresce con il quadrato della frequenza di trasmissione. Tuttavia più
+corta è la lunghezza d'onda maggiore è il guadagno d'antenna a parità di
+dimensioni fisiche dell'elemento radiante. Un'antenna con una maggiore apertura
+è infatti in grado di catturare una maggiore energia dalle onde
+elettromagnetiche che vi incidono. Di conseguenza le frequenze molto elevate
+utilizzate per la comunicazione \gls{5G} non danno luogo ad un incremento delle
+perdite di propagazione purché l'area dell'antenna resti fissa e si faccia uso
+di trasmissioni direzionali. Se tali condizioni sono verificate il fattore
+dominante sull'attenuazione diventa l'assorbimento atmosferico
+(Figura~\ref{fig:mmw_attenuation}).
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.7\textwidth]{images/mmw_attenuation.png}
+	\caption{Attenuazione dovuta all'atmosfera per le onde
+		 millimetriche~\cite{Zhao15cmos}}
+	\label{fig:mmw_attenuation}
+\end{figure}
+
+Un altro inconveniente dovuto all'uso delle onde millimetriche è la difficoltà a
+penetrare i muri degli edifici. Per questa ragione si è proposto l'uso di
+microcelle e femtocelle poste all'interno degli stabili e nelle zone
+difficilmente coperte dalle stazioni base~\cite{Wang14, Boccardi14, Rangan14}.
+Questi dispositivi sono connessi ad una stazione base tramite un link radio o
+una connessione in fibra ottica. Il terminale dell'utente è in grado di passare
+in maniera trasparente da una cella ad un'altra, senza interrompere lo scambio
+di dati. Ove necessario è anche possibile aggregare il \emph{throughput} di più
+celle per massimizzare la velocità di trasferimento. Questa tecnologia prende
+il nome di \emph{massive MIMO (multiple-input multiple-output)}
+\cite{Andrews14, Rangan14, Boccardi14, Wang14, Bae14}.
+
+Le trasmissioni direzionali sono ideali per realizzare collegamenti punto-punto
+dove i terminali che comunicano sono fissi nello spazio, mentre non sono adatte
+a coprire ampie zone oppure terminali in movimento. Proprio la seconda
+situazione è quella tipica nella comunicazione cellulare. Si vuole infatti che
+la stazione base possa coprire un raggio il più ampio possibile e collegarsi
+con terminali (anche in movimento) che occupano una posizione nello spazio non
+nota a priori. Quello che prevede il \gls{5G} per far fronte a questo
+inconveniente è l'uso del \emph{beamforming}.
+
+Il \emph{beamforming}~\cite{Pi11, Pedersen03, Boccardi14, Li15, Rangan14,
+Vook14, Andrews14} è una tecnica di elaborazione dei segnali utilizzata per la
+trasmissione o ricezione di segnali direttivi realizzata tramite schiere di
+antenne. La direzionalità spaziale è ottenuta attraverso un controllo
+adattativo di fase e ampiezza relativa tra i segnali trasmessi ad ogni antenna.
+Così facendo si crea uno schema di interferenze costruttive e distruttive che
+si combinano creando il diagramma di radiazione desiderato. Questo diagramma
+corrisponde a quello di un'antenna fortemente direttiva (e dunque ad elevato
+guadagno) focalizzata sull'antenna ricevente.
+
+Le corte lunghezze d'onda permettono di realizzare schiere di antenne con
+una grande quantità di elementi per unità di area (decine di antenne per
+centimetro quadrato). Alcune ricerche~\cite{Rappaport11, Doan04, Doan05,
+Zhang09, Gutierrez09, Rajagopal11, Rusek13} ipotizzano addirittura l'uso di
+antenne \emph{on-chip}, ovvero sullo stesso silicio che realizza il
+trasmettitore e/o la ricevente.
+
+\clearpage
+Con un elevato numero di antenne e con fasci ad elevato guadagno (e quindi
+molto direttivi) è possibile implementare lo \emph{spatial multiplexing}
+dei segnali da trasmettere. Questa tecnologia permette di focalizzare diversi
+raggi trasmittenti su utenti diversi contemporaneamente, realizzando quello che
+prende il nome di \gls{sdma}~\cite{Pi11, Li15, Rangan14}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.75\textwidth]{images/beamforming.png}
+    \caption{Esempio di area coperta da 18 fasci generati da
+    	tre schiere di antenne~\cite{Pedersen03}}
+    \label{fig:beamforming}
+\end{figure}
+
+Quando si realizza il \emph{beamforming} ogni antenna è pilotata da un
+amplificatore di potenza distinto. Di conseguenza per una stazione base o un
+terminale sono impiegati decine di amplificatori che operano
+contemporaneamente. \`E noto~\cite{Cheng15} che l'amplificatore di potenza è il
+componente che consuma più energia nelle applicazioni radio. Se già in
+precedenza questo blocco era considerato tra i più critici del \emph{front-end}
+ora diventa di primaria importanza. \`E necessario infatti dedicare
+un'attenzione particolare a massimizzare l'efficienza di questo sottosistema al
+fine di sfruttare al meglio la potenza disponibile nel caso di applicazioni a
+batteria e di non dissipare sotto forma di calore una quantità eccessiva di
+energia nel caso di stazioni base.
+
+\section{Stato dell'arte}
+La comunicazione senza fili che utilizza le \gls{mmwave} è stata già studiata in
+precedenza per realizzare \gls{wlan} e \gls{pan} secondo lo standard 802.11ad
+\cite{Perahia10, Yamada15, Zhu11, Jiang14, Saha15} nella banda dei 60GHz.
+
+Questi collegamenti sono utilizzati tipicamente per connessioni a corto
+raggio oppure punto-punto in condizioni di visibilità radioelettrica tra
+trasmettitore e ricevitore. L'applicazione delle \gls{mmwave} alle comunicazioni
+cellulari è ancora molto recente ed è tutt'ora largamente inesplorata.
+
+Essendo il costo una delle principali barriere nell'adozione di una nuova
+tecnologia, si cerca di utilizzare processi produttivi consolidati ed economici.
+Il motto del settore è \emph{"what can be done in silicon will be done in
+silicon and what can be done in CMOS will be done in CMOS"}\cite{Lachner13}.
+
+Date queste premesse si ha un proliferare di \gls{pa} realizzati in tecnologia
+\gls{cmos} tutti operanti a 60GHz~\cite{Aloui13, Hamidian11, Farahabadi14,
+Farahabadi16, Asada11, Martineau10, Law10, Zhao13}. A dominare come topologia
+circuitale e punto di lavoro dei dispositivi è la classe B e AB (maggiori
+dettagli riguardo le classi di funzionamento degli amplificatori saranno
+forniti nel prossimo capitolo). La tabella~\ref{tab:cmos60} riassume alcuni
+risultati significativi per quanto riguarda gli amplificatori a 60GHz in
+tecnologia \gls{cmos}.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		& \textbf{Nodo CMOS} & \textbf{Topologia} & $\mathbf{P_{out}~1dB}$ &
+			\textbf{PAE} & $\mathbf{V_{DD}}$ \\ \hline
+		\cite{Aloui13} & 65nm & common source & 13,5dBm & 6,6\% & 1,2V \\
+		\hline
+		\cite{Hamidian11} & 90nm low power & common source & 9dBm & 6\% & 1,2V
+		\\ \hline
+		\cite{Farahabadi14} & 65nm & common source & 15,5dBm & 14,5\% & 1,2V \\
+		\hline
+		\cite{Farahabadi16} & 65nm & \begin{tabular}[c]{@{}c@{}}class A C.S.\\
+		+\\ class AB cascode\end{tabular} & 15,5dBm & 25\% & 1,2V \\ \hline
+		\cite{Asada11} & 65nm & C.S. differenziale & 10dBm & 16,3\% & 1,2V \\
+		\hline
+		\cite{Martineau10} & 65nm & cascode & 11dBm & 4,9\% & 1,2V \\ \hline
+		\cite{Law10} & 65nm & cascode & 10,8dBm & 7,2\% & 1,6V \\ \hline
+		\cite{Zhao13} & 40nm & common source & 13,8dBm & 30,3\% & 1V \\ \hline
+	\end{tabular}
+	\caption{Figure di merito per alcuni amplificatori a 60GHz in tecnologia
+		\gls{cmos}}
+	\label{tab:cmos60}
+\end{table}
+
+Si noti come tendenzialmente gli amplificatori \emph{cascode} siano
+caratterizzati da un'efficienza inferiore rispetto a quelli a \emph{source}
+comune. Questo perché l'uso del \emph{cascode} riduce l'ampiezza picco-picco
+della tensione di uscita a parità di tensione di alimentazione. L'uso del
+\emph{cascode} tuttavia aiuta a stabilizzare il circuito.
+
+Menzione a parte merita il circuito di Zaho et al.~\cite{Zhao13} che facendo
+uso della più recente tecnologia \gls{cmos} a 40nm, caratterizzata da
+un'elevata frequenza di transizione e parassiti molto piccoli, raggiunge una
+\gls{pae} del $30,3\%$ tramite accorgimenti circuitali volti a minimizzare il
+consumo di potenza.
+
+Viste le elevate frequenze in gioco si ha anche una forte presenza di ricerche
+che fanno uso del processo \gls{sige} BiCMOS che integra sia transistor
+bipolari che MOSFET. Anche in questo caso la maggioranza degli amplificatori è
+realizzato in classe B o AB. Di particolare interesse sono i \emph{design}
+ibridi come \cite{Ding04} dove un amplificatore in classe A lavora finché la
+potenza di uscita è bassa, per poi essere soppiantato da un amplificatore in
+classe B o C a maggiore efficenza. La tabella~\ref{tab:bicmos} mostra alcuni
+dei migliori risultati in questo campo. La frequenza di lavoro degli
+amplificatori scelti è più varia ed inferiore ai 60GHz. Ciò è dovuto alla
+volontà di fornire un termine di paragone con il presente lavoro che è
+realizzato con la medesima tecnologia.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|c|}
+		\hline
+		& \textbf{Litografia} & $\mathbf{f_c}$ & \textbf{Tipo} &
+		$\mathbf{P_{out}~1dB}$ & \textbf{PAE} & $\mathbf{V_{CC}}$ \\ \hline
+		\cite{Zhu15} & $0,18\mu m$ & 10GHz & cascode & 19,4dBm & 8,3\% & 5V \\
+		\hline
+		\cite{Gerlich13} & $0,35\mu m$ & 12GHz &
+		\begin{tabular}[c]{@{}c@{}}common emitter\\ (2 stadi)\end{tabular} &
+		20,4dBm & 37,3\% & 1,8V \\ \hline
+		\cite{Noh10} & $0,25\mu m$ & 14GHz & cascode & 20,2dBm & 21,3\% & 4V \\
+		\hline
+		\cite{Andrews07} & ? & 10GHz &
+		\begin{tabular}[c]{@{}c@{}}cascode\\ (2 stadi)\end{tabular} &
+		19,6dBm & 26\% & ? \\ \hline
+		\cite{Kim09} & $0,25\mu m$ & 10GHz & common emitter &
+		20,4dBm & 27,4\% & 3,3V \\ \hline
+	\end{tabular}
+	\caption{Confronto tra amplificatori in classe AB realizzati con transistor
+		bipolari}
+	\label{tab:bicmos}
+\end{table}
+
+Anche nel caso dei transistor bipolari le soluzioni con \emph{cascode} hanno
+un'efficenza inferiore. L'unico modo per migliorare la \gls{pae} è quello di
+utilizzare una soluzione a due stadi che incrementi il guadagno complessivo del
+\gls{pa}.
+
+La generazione di segnali con potenze nell'ordine del watt con un'elevata
+efficenza è tutt'ora una sfida per la ricerca~\cite{Datta14}. Recentemente si è
+iniziato a esplorare amplificatori denominati \emph{switching} come la classe E
+o la classe F che tramite un'accorta ingegnerizzazione della forma d'onda di
+tensione e corrente tra collettore (o \emph{drain}) ed emettitore (o
+\emph{source}) del transistor promettono una massima efficenza teorica del
+100\%~\cite{Cripps06rf}. Tenendo conto delle perdite l'efficienza reale è
+inferiore. Nella tabella~\ref{tab:classEF} sono mostrate le figure di merito per
+alcuni amplificatori in classe E ed F.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|}
+	\hline
+	& \textbf{Tecnologia} & \textbf{Classe} & $\mathbf{P_{OUT}~1dB}$ &
+	$\mathbf{f_c}$ & \textbf{PAE} \\ \hline
+	\cite{Datta14} & 130nm SiGe & E & 20,2dBm & 41GHz & 31,5\% \\ \hline
+	\cite{Chakrabarti12} & 45nm CMOS & E & 20,3dBm & 47,5GHz & 19,4\% \\ \hline
+	\cite{Garcia06} & 130nm SiGe & E & 10dBm & 60GHz & 20,9\% \\ \hline
+	\cite{Drean12} & 65nm CMOS & F & 15dBm & 60GHz & 26\% \\ \hline
+	\cite{Mortazavi14} & 130nm SiGe & F & 15dBm & 24GHz & 40,7\% \\ \hline
+\end{tabular}
+\caption{Confronto tra \gls{pa} in classe E ed F}
+\label{tab:classEF}
+\end{table}
+
+I principali difetti degli amplificatori in classe E ed F sono costituiti dalla
+banda stretta e dal fatto che sono inerentemente non lineari. Il \gls{5G} fa
+uso di schemi di modulazione che richiedono amplificatori lineari sia in
+ampiezza che in fase \cite{Banelli14}. Il \emph{beamforming} richiede inoltre
+un comportamento prevedibile per quanto riguarda la fase della forma d'onda di
+uscita. Gli amplificatori di questo tipo necessitano di un attento progetto dei
+circuiti che li pilotano, richiedendo l'introduzione di stadi di
+pre-distorsione~\cite{Abdelaziz15}.
+
+Un'ulteriore classe di amplificatori, denominata classe J~\cite{Cripps06rf,
+Raab01}, promette di risolvere i problemi sopraelencati. Gli amplificatori di
+questa classe introducono un carico reattivo alla seconda armonica di un tipico
+amplificatore in classe AB, permettendo di raggiungere la massima efficenza
+teorica del 78,5\%. In questo caso l'aumento di efficenza è ottenuto senza
+comprometterne la linearità. Poche ricerche~\cite{Sarkar14} studiano questa
+classe di amplificatori alla frequenza delle \gls{mmwave}. La maggior parte dei
+progetti inoltre usa transistor discreti o tecnologie integrate dal costo
+elevato~\cite{Wright09, Powell11, Rezaei13}. La tabella~\ref{tab:classJ} mostra
+alcune figure di merito per amplificatori in classe J.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		& \textbf{Tecnologia} & $\mathbf{f_c}$ & $\mathbf{P_{OUT}~1dB}$ &
+		\textbf{PAE} & $\mathbf{V_{CC}}$ \\ \hline
+		\cite{Sarkar14} & 120nm SiGe & 28GHz & 15,5dBm & 35,3\% & 3,6V \\
+		\hline
+		\cite{Wright09} & discreto (GaN) & 2GHz & 39,5dBm & 60\% & ? \\ \hline
+		\cite{Powell11} & pHEMT & 8GHz & 28dBm & 59\% & 8V \\ \hline
+		\cite{Rezaei13} & $0,18\mu m$ GaN & 2,6GHz & 27dBm & 50\% & 15V \\
+		\hline
+	\end{tabular}
+	\caption{Stato dell'arte per amplificatori in classe J}
+	\label{tab:classJ}
+\end{table}
+
+Proprio grazie all'uso di dispositivi di potenza ottimizzati per il
+funzionamento in radiofrequenza e realizzando le reti di adattamento e sintesi
+delle impedenze con componenti discreti o linee di trasmissione \emph{off-chip}
+si riesce a minimizzare le perdite di potenza e quindi raggiungere livelli di
+efficienza notevoli. L'uso di tecnologie standard come la \gls{sige} o
+\gls{cmos} permette di abbattere i costi di produzione ma da luogo a valori di
+efficenza inferiori.
+
+\section{Contributi della tesi}
+
+Nell'ambito del lavoro svolto è stato analizzato e dimensionato un amplificatore
+in classe J utilizzando una tecnologia \gls{sige} da $0,35\mu m$.\\
+Il \gls{pa} è stato progettato per lavorare alla frequenza di $10GHz$ e per
+fornire una potenza di almeno $20dBm$ su un carico da $50\Omega$.
+
+Particolare attenzione è stata posta nel dimensionamento del trasformatore che
+realizza l'adattamento del carico di uscita. Da esso dipendono infatti la classe
+di funzionamento dell'amplificatore, la massima potenza di uscita e l'efficienza
+del circuito. Nel corso della trattazione sarà fornita anche una metodologia
+generale per dimensionare il carico dell'amplificatore a partire dalle
+specifiche di progetto.
+
+Saranno poi discussi gli effetti delle non idealità sul comportamento del
+circuito e come queste ultime influenzino l'efficienza complessiva. In
+particolare si valuterà il dimensionamento di un circuito di polarizzazione che
+non faccia uso di componenti ideali.
+
+Sarà proposto infine il \emph{layout} su silicio dei trasformatori utilizzati
+nel circuito in esame. Tali trasformatori sono stati caratterizzati tramite la
+simulazione elettromagnetica per verificarne il corretto funzionamento ed
+estrarne un modello a parametri concentrati da usare in fase di simulazione.
+
+L'amplificatore ha raggiunto un livello di efficienza superiore a quello di
+amplificatori in classe AB in topologia \emph{cascode} (la stessa del presente
+\emph{design}) di potenza e frequenza di lavoro comparabili. La \gls{pae} va dal
+$35,8\%$ a $27^oC$, al $32\%$ a $80^oC$. Tale valore è anche in linea, se non
+superiore, rispetto ai risultati di altri amplificatori in classe J, F ed E.
+Infine Rispetto alle classi \emph{switching} la linearità, sia in ampiezza che
+in fase, è migliore e ben si presta a soddisfare le specifiche del \gls{5G}.
+
+\section{Struttura dell'elaborato}
+Il presente elaborato è organizzato come segue:
+\begin{itemize}
+	\item Una prima parte destinata a fornire le fondamenta teoriche necessarie
+		all'analisi e al dimensionamento di un amplificatore in classe J sia dal
+		punto di vista generale che in tecnologia integrata
+	\item Una seconda parte in cui è spiegato in dettaglio il processo di
+		progetto della soluzione qui presentata
+	\item Una terza parte in cui si evidenziano e commentano i risultati raggiunti
+		alla luce della teoria precedentemente sviluppata
+\end{itemize}
+
+Al termine dell'elaborato si trarranno le conclusioni riguardanti il lavoro
+svolto e saranno forniti alcuni spunti per gli sviluppi futuri della tecnologia
+in esame.
+
+\end{document}
+

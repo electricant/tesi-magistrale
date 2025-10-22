@@ -1,0 +1,107 @@
+%%
+% Conclusione
+%%
+\documentclass[tex/tesi.tex]{subfiles}
+
+\begin{document}
+\chapter{Conclusione}
+
+In questa tesi si sono forniti i fondamenti teorici che descrivono la classe di
+amplificatori denominata classe J. Questa classe garantisce il raggiungimento
+dell'efficienza massima prevista dalla teoria per gli amplificatori in classe B
+da cui deriva.
+
+Questa classe di amplificatori di potenza richiede un'opportuna definizione
+dell'impedenza di carico alla prima e alla seconda armonica. Questo è in
+contrasto rispetto alle altre classi lineari dove il carico è considerato un
+cortocircuito per le armoniche successive alla prima. Con questo accorgimento è
+possibile correggere le non idealità introdotte dai componenti parassiti dei
+transistor e sfruttarle a proprio vantaggio per aumentare l'efficenza. Tutto ciò
+senza sacrificare banda e linearità, come spesso avviene negli amplificatori
+\emph{switching} o poliarmonici.
+
+La classe J, nonostante appaia promettente, è largamente inesplorata per quanto
+riguarda lo standard di quinta generazione per le comunicazioni mobili. Della
+letteratura relativa a questa classe, analizzata durante la fase preparatoria
+del presente lavoro, nessuno faceva menzione del \gls{5G} come applicazione
+possibile della tecnologia. Pochi articoli inoltre propongono una soluzione
+totalmente integrata.
+
+Per questa ragione a partire dalla teoria sviluppata si è analizzato e
+progettato un amplificatore di potenza in classe J per tale standard. Le analisi
+effettuate hanno previsto sia lo studio di un modello astratto semplificato sia
+la simulazione del circuito al calcolatore.
+
+L'elaborazione di un modello teorico ha reso possibile lo sviluppo di una
+metodologia di progetto che permettesse, date le specifiche, di ottenere i
+principali parametri relativi al funzionamento del circuito e al suo
+dimensionamento.
+
+Tramite la simulazione al calcolatore, oltre a confermare l'efficacia
+del modello teorico, si sono affinati i risultati inizialmente raggiunti e
+si sono verificate le figure di merito del sistema progettato.
+
+In questa tesi è dunque mostrato il processo di progettazione di un
+amplificatore di potenza in classe J operante alla frequenza di 10GHz.
+L'amplificatore è realizzato in tecnologia BiCMOS al silicio-germanio da
+$350nm$ ed è totalmente integrato. Gli unici componenti esterni richiesti sono
+due resistori il cui fine è quello di fissare il punto di lavoro dei
+dispositivi attivi del sistema.
+
+L'amplificatore è stato progettato per lavorare alla frequenza di $10GHz$ e
+produrre una potenza di uscita di $20dBm$. Dalle simulazioni è emerso che
+l'amplificatore, alimentato con una tensione di $2V$, è in grado di fornire una
+potenza di uscita di $22dBm$ ad $1dB$ di compressione su una banda di $2GHz$. La
+massima \gls{pae} mostrata dal circuito è del $35,8\%$. Tale valore risulta
+superiore a lavori con specifiche e litografie comparabili presenti in
+letteratura. Nonostante non siano stati previsti in fase di progetto dei sistemi
+di correzione, il circuito presenta una buona linearità, sia in ampiezza che in
+fase.
+
+Visti i risultati raggiunti la soluzione esposta nel presente elaborato sembra
+soddisfare i requisiti per una trasmissione ad elevata efficenza secondo lo
+standard 5G.
+
+\vfill
+\section{Sviluppi futuri}
+\vfill
+
+\`E importante far notare che, a differenza della letteratura con cui si è
+confrontato il presente lavoro, le figure di merito mostrate non sono state
+misurate su un circuito fisico bensì sono state ottenute tramite simulazioni al
+calcolatore.
+
+Tra gli sviluppi futuri si annovera dunque la realizzazione su silicio del
+sistema che è stato progettato e caratterizzato, al fine di verificare il
+completo soddisfacimento delle specifiche.
+
+La fase di \emph{layout} dell'integrato introduce infatti dei componenti
+parassiti, come ad esempio la resistenza e la capacità delle interconnessioni,
+che sono difficili da modellare dal punto di vista teorico.
+
+La veridicità delle figure di merito è limitata inoltre dalla qualità dei
+modelli forniti per i dispositivi attivi. La realizzazione su silicio dunque è
+volta alla conferma ed eventualmente all'integrazione dei risultati raggiunti.
+
+Inoltre il \gls{5G} prevede l'utilizzo di frequenze che vanno da $10GHz$ fino a
+$73GHz$. Lo standard è ancora in via di definizione ma la banda che più
+probabilmente verrà impiegata è situata tra $28GHz$ e $30GHz$. Resta da
+verificare come questo progetto e le metodologie teoriche sviluppate  siano
+scalabili alle frequenze più elevate che sono richieste.
+
+\clearpage
+L'aumento della frequenza operativa porterebbe i transistor a lavorare nei
+pressi della loro frequenza di transizione $f_T$, per questa ragione si dovrebbe
+valutare l'utilizzo di tecnologie più recenti rispetto a quella attualmente
+impiegata. Ad esempio si potrebbe utilizzare una BiCMOS da $130nm$ che
+porterebbe la $f_T$ da 200GHz a 250GHz con un conseguente aumento
+dell'efficenza.
+
+Un ulteriore aspetto da tenere in considerazione è la possibilità di sostituire
+i transistor bipolari utilizzati in questa tesi con dei MOSFET. Come affermato
+nell'introduzione la tecnologia CMOS è più economica della BiCMOS. Valutare
+l'impatto, soprattutto per quanto riguarda efficenza ed area, determinato
+dall'uso di una diversa tipologia di dispositivi potrebbe aiutare a ridurre il
+costo di un eventuale prodotto che dovesse impiegare questo tipo di \gls{pa}.
+
+\end{document}

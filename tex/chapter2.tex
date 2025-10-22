@@ -1,0 +1,433 @@
+%%
+% Capitolo 2: Progetto
+%%
+\documentclass[tex/tesi.tex]{subfiles}
+
+\begin{document}
+\chapter{Progetto e analisi}
+
+Per la soluzione circuitale si è scelta un'architettura differenziale. I
+vantaggi derivanti da questa scelta consistono principalmente nella cancellazione
+delle armoniche di ordine pari generate internamente dai dispositivo da cui
+risulta una migliore reiezione di modo comune e una figura di rumore più bassa.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.45\textwidth]{circuits/base_schem.pdf}
+	\caption{Schema elettrico di partenza per l'amplificatore}
+	\label{fig:base_schem}
+\end{figure}
+
+Viste le specifiche che richiedono una potenza di uscita di $20dBm$ ($100mW$)
+su un carico da $50\Omega$ sulla resistenza di uscita è richiesta un'ampiezza
+zero-picco della tensione pari a:
+$$ V_{max} = \sqrt{2R\cdot P_{out}} = 3,16V .$$
+
+I transistor utilizzati hanno una tensione di \emph{breakdown} di
+1,7V~\cite{Bock04} quindi è necessario caricare i dispositivi attivi con
+un'impedenza più bassa di quella effettiva. Per fare ciò si è deciso di
+utilizzare una rete di adattamento realizzata con un trasformatore. Questo
+componente ha il vantaggio di poter essere pilotato da due transistor in
+modalità differenziale e fornire al tempo stesso la tensione e la corrente di
+polarizzazione al collettore. La rete di adattamento sintetizza inoltre
+l'impedenza richiesta per il funzionamento in classe J.
+
+\section{Rete di carico}
+
+Come si è visto nel precedente capitolo la bontà del funzionamento in classe J
+di un amplificatore e l'efficenza massima raggiungibile dipendono fortemente
+dal carico utilizzato. Un carico che includa un elevato numero di zeri e poli
+inoltre fa sì che le perdite dovute ai componenti parassiti diventino
+rilevanti. \`E dunque necessario bilanciare l'ampiezza di banda in cui il
+carico approssima i valori ideali con la qualità della trasmissione di potenza.
+
+Durante la fase di progetto dell'amplificatore descritto nel presente
+elaborato sono state esaminate diverse soluzioni. La più promettente si è
+dimostrata quella rappresentata in Figura~\ref{fig:load}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[height=0.15\textheight]{circuits/load.pdf}
+	\caption{Topologia della rete di carico}
+	\label{fig:load}
+\end{figure}
+
+Come già affermato il modello equivalente di un trasformatore con perdite dà
+luogo a due induttanze: l'induttanza di magnetizzazione e l'induttanza di
+perdita. La classe J prescrive un comportamento induttivo per il carico alla
+prima armonica, dunque il ruolo di $C_0$ è quello di risuonare con $L_2$ per
+$\omega = \omega_0$. L'impedenza di $C_0$ diminuisce all'aumentare della
+frequenza mentre $L_1$ ed $L_2$ tendono a diventare sempre di più un circuito
+aperto. L'aggiunta di $C_0$ alla rete dà luogo anche all'impedenza capacitiva
+desiderata per la seconda armonica dell'amplificatore. Sempre grazie al
+condensatore tutte le altre armoniche vedono un cortocircuito.
+
+Da quanto detto in precedenza si ricava la prima condizione che deve essere
+soddisfatta dai componenti del circuito, ovvero la risonanza tra $C_0$ ed $L_2$
+alla pulsazione fondamentale ($\omega_0$):
+$$ \frac{1}{\sqrt{L_2 C_0}} = \omega_0. $$
+
+I risuonatori LC parallelo si comportano alla risonanza come un circuito aperto,
+perciò alla fondamentale il transistor vede la serie di un'induttanza e una
+resistenza. La classe J richiede che alla prima armonica la parte reale e la
+parte immaginaria dell'impedenza di carico siano uguali. Questo permette di
+imporre un'ulteriore condizione:
+$$ \omega_0 L_1 = R .$$
+
+Dal momento che R è fissata dalla potenza di uscita richiesta e $\omega_0$ è
+nota dalle specifiche, tramite le relazioni ricavate in precedenza, è possibile
+determinare il valore di $L_1$ e del prodotto $L_2 C_0$. La condizione mancante
+viene dall'impedenza richiesta per la seconda armonica:
+$ Z_2 = -j\frac{3\pi}{8}R $.
+
+Per $\omega = 2 \omega_0$, tenuto conto delle precedenti condizioni imposte per
+il carico, l'impedenza $Z_L$ può essere scritta come:
+$$ Z_L(2j\omega_0) = \frac{(2 - j) \frac{2}{3} \sqrt{\frac{L_2}{C_0}}}
+	{1 + j \left(~2 - \frac{2}{3}\frac{1}{R}\sqrt{\frac{L_2}{C_0}}~\right)} .$$
+Si noti in particolare che il termine $\frac{1}{R}\sqrt{\frac{L_2}{C_0}}$ ha le
+dimensioni del fattore di qualità di un circuito RLC serie e dunque sarà
+indicato con $q_s$.
+
+Dopo le opportune normalizzazioni si ha:
+$$ \Re\{Z_L(2j\omega_0)\} = R \cdot \frac{4q_s\left(1 - q_s/3\right)}
+	{3\left[1+\left(2 - \frac{2}{3} q_s\right)^2\right]} ,$$
+$$ \Im\{Z_L(2j\omega_0)\} = R \cdot \frac{2q_s\left(\frac{4}{3}q_s + 1\right)}
+	{3\left[1+\left(2 - \frac{2}{3} q_s\right)^2\right]} .$$
+
+Affinché l'amplificatore operi in classe J si deve avere:
+\[ \left\{ \begin{array}{ll}
+	\Re\{Z_L(2j\omega_0)\} = 0 \\
+	\Im\{Z_L(2j\omega_0)\} = \frac{3\pi}{8}R ~.
+	\end{array} \right. \]
+Poiché si sono ottenute due equazioni nella sola incognita $q_s$, con questa
+scelta per la rete di carico non è possibile che entrambe siano verificate
+contemporaneamente.
+
+Dalla teoria riguardante i contorni di \emph{clipping} sviluppata nel precedente
+capitolo, si nota che una piccola parte reale per l'impedenza della seconda
+armonica è tollerata purché si accetti una riduzione dell'efficenza massima. Ci
+si è dunque concentrati nella risoluzione della condizione riguardante la parte
+immaginaria da qui risulta un $q_s \approx 1,674$.
+
+In Figura~\ref{fig:qs_contours} è mostrata l'impedenza di carico alla seconda
+armonica per $0,5 \leq q_S \leq 1,5$ e il contorno di \emph{clipping} con
+$v_1 = 0,9 + j0,9$. L'aggiunta all'impedenza di una parte resistiva, anch'essa
+dipendente da $q_s$, fa sì che la curva descritta non evolva lungo il cerchio a
+resistenza nulla della carta di Smith. Dall'osservazione della carta risulta
+inoltre che l'impedenza si trova all'interno del contorno (e dunque soddisfa i
+requisiti di funzionamento in classe J) approssimativamente per
+$0,82 \leq q_S \leq 1,15$. La differenza rispetto ai calcoli effettuati in
+precedenza è dovuta proprio all'aggiunta della parte resistiva di cui non si era
+tenuto conto. Con un'impedenza di questo tipo la massima efficenza teorica
+dell'amplificatore scende a $\eta = 0,9 \cdot \pi / 4 = 70,7\%$, valore
+comunque molto elevato.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/qs_contours.png}
+	\caption{Impedenza alla seconda armonica al variare di $q_s$.}
+	\label{fig:qs_contours}
+\end{figure}
+
+Come già affermato, per sintetizzare il carico è stato utilizzato un
+trasformatore realizzato in tecnologia integrata. Se si utilizza il modello che
+include il fattore di accoppiamento non unitario (si veda la
+Sezione~\ref{sec:xfrm_model}) lo schema risultante è rappresentato in
+Figura~\ref{fig:load_tx}. Il primario del trasformatore è stato collegato al
+carico, mentre il secondario con in parallelo la capacità $C_0$ è connesso ai
+transistor.
+
+Avendo scelto questa soluzione per il carico si ha che l'induttanza di perdita,
+unitamente a quella di magnetizzazione, concorrano nel sintetizzare l'impedenza
+di classe J. Le non idealità del trasformatore dunque, anziché rappresentare un
+elemento parassita del circuito, sono sfruttate per aumentare l'efficenza del
+sistema.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[height=0.17\textheight]{circuits/load_tx.pdf}
+	\caption{Rete di carico con annesso trasformatore}
+	\label{fig:load_tx}
+\end{figure}
+
+Riportando al secondario l'impedenza presente al primario del trasformatore
+ideale di Figura~\ref{fig:load_tx} si riottiene lo schema mostrato in
+Figura~\ref{fig:load}, dove i valori dei componenti sono:
+$$ L_1 = L_s \frac{1 - k^2}{k^2} ~,$$
+$$ L_2 = L_s ~,$$
+$$ R   = \frac{R_L}{(nk)^2} ~,$$
+avendo indicato con: $L_s$ l'induttanza al secondario del trasformatore, $k$ il
+fattore di accoppiamento e $n$ il rapporto di trasformazione.
+
+Ricapitolando, dall'analisi del modello iniziale per il carico si sono ottenute
+le seguenti relazioni:
+\[ \left\{ \begin{array}{l}
+    \omega_0 L_1 = R \\
+    \frac{1}{\sqrt{L_2 C_0}} = \omega_0 \\
+    q_s = \frac{1}{R} \sqrt{\frac{L_2}{C_0}} ~.\\
+    \end{array} \right. \]
+
+Nel dimensionamento del trasformatore il valore di $n$ è vincolato dalla
+resistenza di carico che si vuole far vedere all'amplificatore alla prima
+armonica, la quale è a sua volta determinata dalla tensione di alimentazione e
+dall potenza di uscita. Resta da determinare il fattore di accoppiamento $k$ che
+dipende dalla scelta di $q_s$.
+
+A partire dalle relazioni di cui sopra è possibile ricavare la funzione che lega
+$k$ a $q_s$ che risulta essere:
+$$ k = \sqrt{\frac{q_s}{1 + q_s}} ~.$$
+Il suo andamento è rappresentato in Figura~\ref{fig:qs_k} in cui si è anche
+evidenziata la zona che permette all'amplificatore di funzionare in classe J.
+Sostituendo nella formula i valori di $q_s$ ricavati in precedenza si deve avere
+che $ 0,67 \leq k \leq 0,73 $, intervallo facilmente ottenibile nel caso di
+trasformatori integrati.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{images/qs_k.png}
+	\caption{Fattore di accoppiamento al variare di $q_s$. La zona evidenziata
+		rappresenta quella in cui l'amplificatore opera in classe J.}
+	\label{fig:qs_k}
+\end{figure}
+
+Nell'effettuare il dimensionamento del carico e dei transistor si è scelta una
+resistenza di carico alla prima armonica, per ciascun transistor
+(\emph{single-ended}), pari a $10\Omega$. Questa resistenza garantisce la
+potenza richiesta di $100mW$ a fronte di un'ampiezza per $V_{1r}$ di $2V$.
+
+\clearpage
+Assumendo un fattore di accoppiamento $k = 0,7 $ ($q_s \approx 0,961$) e una
+resistenza di carico $R_L = 50\Omega$, è ora possibile ricavare il valore degli
+altri elementi che compongono la rete di sintesi dell'impedenza
+(\emph{single-ended}):
+\begin{itemize}
+	\item rapporto di trasformazione
+		$ n = \frac{1}{k} \sqrt{\frac{R_L}{R}} = 2,26 $~,
+	\item $L_1 = \frac{R}{\omega_0} = 159pH $~,
+	\item $L_2 = q_s L_1 = 153pH $~,
+	\item $C_0 = \frac{1}{\omega_0^2 L_2} = 1,66pF $~,
+	\item induttanza al secondario $ L_s = L_2 = 153pH $~,
+	\item induttanza al primario $ L_p = n^2 L_s = 781pH $~.
+\end{itemize}
+
+La Figura~\ref{fig:load_bode} mostra il diagramma di Bode per l'impedenza con la
+frequenza che varia tra $100Mhz$ e $100GHz$ e i valori calcolati in precedenza.
+Si noti come le specifiche per quanto riguarda il modulo e la fase del carico in
+classe J a $10GHz$ e a $20GHz$ siano ben verificate.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{images/bode_bevi2.png}
+	\caption{Diagramma di Bode per l'impedenza della rete di carico al termine
+		del dimensionamento.}
+	\label{fig:load_bode}
+\end{figure}
+
+\`E anche importante valutare il comportamento del carico su tutta la banda di
+interesse che in questo caso è pari ad $1GHz$. L'andamento dell'impedenza alla
+prima e alla seconda armonica su tale banda, con annesso contorno di
+\emph{clipping} è mostrato in Figura~\ref{fig:load_smith}. In questo caso le
+variazioni sono piuttosto consistenti. Ciò è dovuto al fatto che l'andamento
+dell'impedenza nell'intorno della prima e della seconda armonica, come si evince
+dal diagramma di Bode, è piuttosto sensibile alle variazioni della frequenza
+operativa. Ciononostante il comportamento in classe J è preservato dal momento
+che la $Z_2$ è interamente racchiusa dal contorno di \emph{clipping}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/load_smith.png}
+	\caption{Impedenza alla prima e alla seconda armonica su una banda di 1GHz}
+	\label{fig:load_smith}
+\end{figure}
+
+\section{Rete di adattamento in ingresso}
+
+L'impedenza di ingresso offerta dai transistor è fortemente non lineare dal
+momento che dipende dal punto di lavoro del transistor il quale opera con grandi
+segnali.
+
+Per adattare l'amplificatore ad una sorgente con resistenza equivalente di
+$50\Omega$ e garantire il massimo trasferimento di potenza si è utilizzato un
+trasformatore. Tale componente è stato dimensionato in modo da far risuonare la
+capacità base-emettitore dei transistor e portare a $50\Omega$ la parte
+resistiva dell'impedenza. L'uso del trasformatore permette inoltre di
+convertire il segnale di ingresso da \emph{single-ended} a differenziale senza
+componenti attivi.
+
+Una stima iniziale per il valore della capacità base-emettitore e della
+resistenza $r_\pi$ si ottiene a partire dal modello ai piccoli segnali dei
+transistor bipolari (Figura~\ref{fig:small-signal}) anche noto come modello a
+pigreco-ibrido~\cite{JaegerMicro, GrayAnalysis, FrancoAnalog, muller02device}.
+
+In particolare, noto il punto di lavoro dei dispositivi, si può scrivere:
+$$ r_\pi = \frac{\beta_0}{g_m}~, \quad g_m = \frac{I_c}{V_T} ~,$$
+$$ c_\pi = C_D + C{je} = g_m\tau_f + \frac{C_{j0}}{\sqrt{1-\frac{V_D}{\psi_0}}}
+	\approx g_m\tau_f ~,$$
+dove si è indicato con $C_D$ la capacità di diffusione, $C_{je}$ la capacità
+associata alla regione di carica spaziale della giunzione
+base-emettitore~\cite{GrayAnalysis, muller02device}, $\tau_f$ il tempo di
+transito in base e con $\psi_0 = V_T \ln\left(\frac{N_A N_D}{n_i^2}\right)$
+\cite{muller02device} il potenziale di \emph{builtin}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.8\textwidth]{circuits/hybrid-pi.pdf}
+	\caption{Modello a $\pi$-ibrido per i transistor bipolari.}
+	\label{fig:small-signal}
+\end{figure}
+
+Trascurando la capacità $c_\mu$ si ha che il primario del trasformatore $L_1$
+deve formare un risuonatore parallelo con $c_\pi$, mentre il rapporto spire $n$
+deve essere tale da portare a $50\Omega$ la $r_\pi$. In formule:
+$$ L_1 = \frac{1}{\omega^2 c_\pi}~, \quad n = \sqrt{\frac{r_\pi}{50}} ~.$$
+Poiché, come già affermato, durante il funzionamento tensioni e correnti sul
+dispositivo si allontanano notevolmente dal punto di lavoro, i valori ottenuti
+dalle precedenti formule sono stati affinati tramite simulazioni al calcolatore.
+
+\section{Dimensionamento dei transistor}
+
+Ai grandi segnali per un transistor in zona attiva diretta valgono le relazioni
+\cite{JaegerMicro, GrayAnalysis, FrancoAnalog, muller02device}:
+$$ I_c = I_s~e^{\frac{V_{BE}}{V_T}} ~,$$
+$$ I_b = \frac{I_s}{\beta}~e^{\frac{V_{BE}}{V_T}} ~.$$
+
+Nel modellare i transistor il valore di $\beta$ è quasi sempre considerato
+costante, in realtà questo parametro dipende dal punto operativo. Ai piccoli
+segnali questa assunzione porta ad errori trascurabili. Ai grandi segnali
+invece si presentano fenomeni come ad esempio l'effetto
+Early~\cite{JaegerMicro, GrayAnalysis, FrancoAnalog, muller02device}, tali per
+cui ad un aumento della tensione $V_{CE}$ corrisponde un aumento della corrente
+di collettore. Questo a fronte di una variazione trascurabile della corrente di
+base. Si ha quindi un aumento del guadagno di corrente effettivo del transistor.
+Il fattore $\beta$ varia inoltre in relazione alla temperatura e alla corrente
+di collettore.
+
+Le variazioni di tale parametro sono rese ben visibili nel \emph{gummel plot}
+relativo al transistor. Tale grafico è mostrato in Figura~\ref{fig:gummel_plot}
+e fa riferimento ai dispositivi effettivamente utilizzati nel \gls{pa}.
+La figura mostra la corrente di collettore e la corrente di base in scala
+logaritmica al variare della tensione base-emettitore.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/gummel_plot.png}
+	\caption{Gummel plot per i transistor della tecnologia B7HF200 utilizzati
+		nel circuito del presente lavoro.}
+	\label{fig:gummel_plot}
+\end{figure}
+
+Visto che si è usata la scala logaritmica e che idealmente le correnti hanno un
+andamento esponenziale (si confrontino le formule per $I_c$ e $I_b$ fornite
+all'inizio della presente sezione) ci si aspetta un andamento lineare. Sempre
+grazie alle proprietà dei logaritmi il fattore $\beta = \frac{I_c}{I_b}$ si
+ottiene dalla distanza tra le due curve.
+
+Osservando il grafico si nota che l'andamento reale si discosta da quello
+ideale quando la corrente di collettore è bassa oppure molto elevata. Si
+individuano dunque tre regioni~\cite{GrayAnalysis}. La regione I, anche detta
+di bassa corrente, è caratterizzata da un basso valore di $\beta$ che
+diminuisce al diminuire di $I_c$.
+\\Questo effetto è principalmente dovuto alla ricombinazione dei portatori
+nella regione di svuotamento tra base ed emettitore. Nella regione II o regione
+di corrente intermedia, il valore di $\beta$ è pressoché costante (in questo
+caso pari a $400$) e le curve seguono l'andamento ideale. Nella regione III,
+denominata regione di corrente elevata, iniziano a dominare le resistenze
+parassite del dispositivo e gli effetti di alta iniezione. Le curve non hanno
+più un andamento lineare e $\beta$ diminuisce all'aumentare della corrente.
+
+Nello scegliere il punto di lavoro dei transistor e la loro dimensione si è
+fatto sì che quando i dispositivi sono attraversati dalla massima corrente di
+collettore si trovino al limite della regione II ($V_{BE} \approx 850mV$).
+Questa scelta permette di massimizzare la frequenza di transito ($f_T$) e al
+contempo garantisce di utilizzare la dimensione minima dei transistor tale per
+cui le transcaratteristiche continuano a seguire l'andamento ideale.
+
+Una riduzione ulteriore della dimensione del dispositivo aumenterebbe la
+densità di corrente di emettitore, a tutto vantaggio della frequenza di
+transito. Le perdite resistive nei transistor andrebbero tuttavia a ridurre
+l'efficenza massima ottenibile dall'amplificatore e il ridotto fattore $\beta$
+farebbe calare il guadagno complessivo riducendo ulteriormente la \gls{pae}.
+
+\section{Circuito di polarizzazione}
+
+Il circuito di polarizzazione deve essere in grado di garantire il funzionamento
+del transistor nella zona attiva diretta e deve mantenere il punto di lavoro
+costante a fronte di variazioni nella temperatura, tensione di alimentazione e
+corrente assorbita dai dispositivi da esso pilotati. Il circuito deve essere
+inoltre progettato in modo da non introdurre oscillazioni nel
+sistema~\cite{HPbias}.
+
+Vista la natura sperimentale del progetto si è deciso di permettere la
+variazione manuale del punto di lavoro dei transistor attorno al valore
+nominale. Questa scelta è dovuta alla volontà di correggere eventuali non
+idealità circuitali presenti al momento della fabbricazione e permettere di
+testare il sistema in diverse condizioni operative.
+
+In linea con la maggior parte dei circuiti integrati si è fatto ricorso ad uno
+specchio di corrente che utilizza come riferimento due resistori posti
+esternamente al \emph{package} dell'amplificatore. Come sarà mostrato in seguito
+infatti per pilotare il carico si è fatto uso di un'architettura \emph{cascode}
+per garantire la stabilità del circuito. Le due resistenze permettono di
+controllare una la tensione collettore-emettitore sui \emph{driver} del
+\emph{cascode}, l'altra la corrente quiescente dei dispositivi.
+
+Lo schema elettrico di principio per il circuito di polarizzazione è mostrato
+in Figura~\ref{fig:bias_schem}. Le resistenze $R_1$ ed $R_2$ sono esterne
+all'integrato e permettono di modificare il punto di lavoro.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.75\textwidth]{circuits/bias.pdf}
+	\caption{Circuito di polarizzazione}
+	\label{fig:bias_schem}
+\end{figure}
+
+Applicando la \gls{kvl} risulta che:
+$$ V_{dd} - R_1 I_{REF} - V_{B,5} - V_B = 0 ~,$$
+da cui:
+$$ I_{REF} \approx \frac{V_{dd} - 1,5}{R_1} ~,$$
+avendo supposto una tensione base-emettitore per i transistor $Q_1$ e $Q_5$
+pari a $750mV$.
+
+La tensione $V_B$ è determinata dalla caduta di tensione sulla giunzione
+base-emettitore del transistor $Q_1$ che, trascurando le correnti di base, è
+attraversato dalla corrente $I_{REF}$.\\
+Tale tensione segue la relazione
+$V_B = V_T \ln \left(\frac{I_{REF}}{I_S}\right)$~\cite{muller02device} ed è la
+stessa applicata a riposo alla base dei \emph{driver}. Questo fa sì che la
+corrente di riferimento $I_{REF}$ venga specchiata nell'amplificatore con un
+fattore di moltiplicazione determinato dall'area dei dispositivi.
+
+Sempre applicando la \gls{kvl}, avendo scelto tutti i transistor delle stesse
+dimensioni, si ha che:
+$$ V_{casc} = V_{B,6} + V_{driver} = V_{B,6} + R_2 I_{REF} ~.$$
+
+La tensione $V_{casc}$ quindi, andando a pilotare le basi dei transistor di
+\emph{cascode}, che sono delle stesse dimensioni e sono attraversati dalla
+stessa corrente dei \emph{driver}, fa sì che $V_{CE,driver} = V_{driver} $.
+
+Agendo dunque sul valore di $R_1$ ed $R_2$ è possibile variare la corrente di
+riposo dei transistor e la tensione collettore-emettitore dei \emph{driver}. In
+particolare si vuole che quest'ultima tensione sia sufficientemente piccola da
+non ridurre eccessivamente l'ampiezza massima della tensione sul carico. Se però
+il suo valore è troppo basso si rischia di far entrare i \emph{driver} nella
+regione di saturazione per parte del periodo del segnale di ingresso. Il valore
+di $R_2$ deve dunque essere bilanciato per ottenere la massima efficenza e la
+migliore linearità in tutto l'intervallo di potenza di uscita.
+
+Agendo su $R_1$ è invece possibile modificare la corrente quiescente del
+circuito. Il suo valore determina la potenza massima e l'efficenza ottenibili
+dal sistema. Una corrente troppo bassa aumenta l'efficenza ma riduce la potenza
+di uscita, viceversa una corrente troppo alta degrada l'efficenza ma aumenta la
+potenza massima. Il legame esistente tra corrente di riposo, potenza ed
+efficenza è quello mostrato in Figura~\ref{fig:classC_curves}. All'aumentare di
+$I_{REF}$ aumenta anche l'angolo di conduzione. Si noti come per valori troppo
+elevati di tale angolo non si abbia più un aumento della potenza di uscita ma
+soltanto un calo di efficenza.
+
+I valori nominali di $R_1$ ed $R_2$ sono stati determinati in fase di progetto
+ed affinati tramite simulazioni al calcolatore. La possibilità di variare tali
+resistenze rispetto al valore ideale è stata introdotta per poter compensare
+eventuali variazioni introdotte dal processo produttivo.
+
+\end{document}

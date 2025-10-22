@@ -1,0 +1,773 @@
+%%
+% Capitolo 1: la teoria
+%%
+\documentclass[tex/tesi.tex]{subfiles}
+
+\begin{document}
+\chapter{Fondamenti teorici}
+\label{chap:theory}
+
+\section{Figure di merito}
+
+In relazione all'adattamento di impedenza in ingresso e in uscita
+dall'amplificatore esistono varie definizioni del guadagno di potenza
+\cite{Leenaerts07circuit, LeeDesign}. In questa tesi ogni qual volta si
+fa uso del termine "guadagno" ci si riferisce al guadagno di potenza
+operativo (\emph{operating power gain}) espresso come il rapporto tra la
+potenza consegnata al carico e quella in ingresso:
+$$ G_p = \frac{P_L}{P_{in}}. $$
+
+Quando un certo standard richiede una determinata potenza all'antenna
+l'amplificatore stesso deve generarne molta di più. Il \emph{frontend} è spesso
+seguito da un \emph{diplexer} o un \emph{duplexer} che presenta delle perdite
+($\approx 3dB$) compensate dal \gls{pa}~\cite{Leenaerts07circuit}. Inoltre i
+dispositivi stessi dissipano potenza per generare l'uscita richiesta. \`E
+possibile quantificare la bontà della conversione da potenza DC a
+radiofrequenza tramite l'efficenza di \emph{drain} ($\eta$). Definita $P_{DC}$
+la potenza assorbita dall'alimentazione e $P_{rf}$ quella consegnata al carico
+alla frequenza fondamentale si ha:
+$$ \eta := \frac{P_{rf}}{P_{DC}}. $$
+
+Gli amplificatori di potenza reali assorbono anche potenza dai circuiti a monte
+che li pilotano. Per questa ragione una misura più realistica delle efficenza è
+la \emph{power added efficiency} (\gls{pae}) che tiene conto anche della
+potenza di ingresso $P_{in}$:
+$$ PAE := \frac{P_o - P_{in}}{P_{DC}} = \eta \left( 1 - \frac{1}{G_p} \right) $$
+si noti come per $G_p$ che tende all'infinito la \emph{power added efficiency}
+tenda all'efficienza di \emph{drain}.
+
+Vista l'ampiezza dei segnali gestiti da questi circuiti, il loro comportamento
+non può più essere considerato lineare. Sviluppando il guadagno A
+dell'amplificatore tramite la serie di Fourier si ha che:
+$$ V_o(t) = a_0 + a_1 V_{in}(t) + a_2 V_{in}^2(t) + a_3 V_{in}^3(t) + ... $$
+Applicando le proprietà di seno e coseno con $V_{in} = v_{in}\cos(\theta_0 t)$
+si ottiene che l'ampiezza della componente fondamentale della tensione di
+uscita vale\cite{Leenaerts07circuit, RazaviRF}:
+$$ V_{o,1}(t) = a_1 v_{in} + \frac{3 a_3 v_{in}^3}{4}. $$
+
+Tipicamente si ha $a_3 < 0$ quindi il guadagno decresce all'aumentare di
+$v_{in}$. Riportando su un grafico in scala logaritmica la potenza di uscita
+rispetto alla potenza di ingresso si ha un andamento che inizialmente è
+una retta e poi tende ad appiattirsi. Il punto per cui la potenza di uscita si
+discosta per più di 1dB dalla retta che rappresenta l'andamento ideale prende
+il nome di \emph{1dB compression point}. Tale punto indica la potenza di
+ingresso e di uscita per la quale le componenti di distorsione iniziano ad
+essere dominanti. La potenza di uscita in tali condizioni sarà indicata nella
+presente trattazione con il simbolo $P_{1dB}$.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.5\textwidth]{images/1dBcompression.png}
+	\caption{Definizione del \emph{1dB compression point}\cite{RazaviRF}}
+	\label{fig:1dBCompresion}
+\end{figure}
+
+Inoltre, se i coefficienti dello sviluppo in serie di Fourier sono complessi, si
+ottiene una variazione nella fase del segnale di uscita che dipende
+dall'ampiezza del segnale di ingresso~\cite{Leenaerts07circuit}. Tale fenomeno
+prende il nome di \gls{am-pm}. Questa forma di distorsione deve essere
+minimizzata dal momento che molti schemi di modulazione codificano
+l'informazione sulla fase del segnale.
+
+\section{Classi di funzionamento}
+
+Per realizzare amplificatori di potenza non è sufficiente scalare gli
+amplificatori di piccolo segnale in modo tale da ottenere la tensione e la
+corrente richieste. Vanno utilizzate metodologie e approcci distinti. In
+particolare è necessario un compromesso tra linearità, potenza di uscita,
+guadagno di potenza ed efficenza.
+
+Come già affermato nell'introduzione il \gls{5G} fa uso di modulazione di fase e
+di ampiezza contemporaneamente per aumentare la quantità di dati trasmessi a
+parità di banda radio. Per questa ragione non tutte le classi qui elencate si
+prestano ad essere utilizzate con il nuovo standard. In particolare tutti quegli
+amplificatori che fanno operare il transistor come un interruttore (classi D, E
+ed F) con l'aggiunta del classe C sono caratterizzati da una scarsa linearità e
+per essere impiegati richiedono qualche forma di
+pre-distorsione~\cite{Abdelaziz15}, complicando la soluzione circuitale.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.6\textwidth]{circuits/generalized_pa.png}
+	\caption{Schema generalizzato di un amplificatore di potenza}
+	\label{fig:generalized_pa}
+\end{figure}
+
+La maggior parte degli amplificatori di potenza può essere studiata a partire
+dal modello in Figura~\ref{fig:generalized_pa}. Nel modello la resistenza $R_L$
+rappresenta il carico a cui viene consegnata la potenza di uscita.
+Un'induttanza, qui indicata con $L_{BIAS}$, fornisce al collettore la potenza
+DC ed è considerata grande a sufficienza da poter affermare che la corrente che
+la attraversa sia costante.
+
+Il collettore è anche connesso a una rete che realizza il filtraggio e/o
+l'adattamento di impedenza. Ruolo principale di questa rete è impedire che
+fluisca sul carico potenza DC e filtrare le armoniche dovute alla non linearità
+dell'amplificatore. Come sarà mostrato in seguito classi come la E, F e J usano
+questa rete anche per caricare il transistor con un'impedenza che garantisca una
+maggiore efficienza.
+
+\newpage
+\subsection{Classe A}
+
+La caratteristica fondamentale di un amplificatore in classe A è che il livello
+di polarizzazione del dispositivo attivo è scelto in maniera tale da farlo
+operare (quasi) linearmente. Questo significa che deve essere evitato lo
+spegnimento del dispositivo e si deve evitare inoltre: per un \gls{bjt} la
+regione di saturazione, mentre per un \gls{mos} quella di triodo.
+
+Tra tutte le classi di amplificatori la classe A è quella che garantisce la
+massima linearità, a scapito dell'efficenza perché si ha sempre dissipazione
+di potenza a causa della corrente di polarizzazione. La corrente al collettore
+(\emph{drain}) del transistor può essere descritta con ottima approssimazione
+da:
+$$ i_c(t) = I_{DC} + i_{rf}\cos(\omega_0 t) ,$$
+dove $I_{DC}$ indica la corrente a riposo e $i_{rf}$ l'ampiezza delle componente
+di segnale alla frequenza fondamentale $\omega_0$. Affinché l'amplificatore
+operi in questa classe si deve avere $i_c(t) \geq 0 ~\forall t$ da cui si
+ricava $ I_{DC} \geq i_{rf} $.
+
+Dato che l'induttore fornisce una corrente costante al dispositivo, sul carico
+fluisce la sola componente di segnale della corrente di collettore quindi dalla
+\gls{kcl} si ottiene:
+$$v_o(t) = -i_{rf}R_L\cos(\omega_0 t).$$
+
+La tensione al collettore oscilla simmetricamente attorno alla tensione di
+alimentazione. In corrente continua l'induttanza è un cortocircuito.
+L'induttore infatti non può  avere nessuna tensione DC ai suoi capi, altrimenti
+sarebbe attraversato da una corrente infinita, perciò se la tensione al
+collettore scende sotto a $V_{dd}$ allora deve anche salirne al di sopra
+durante il successivo semiperiodo. La tensione massima sul dispositivo è quindi
+pari a $2 V_{dd}$.
+
+\`E ora possibile calcolare l'efficienza massima raggiungibile da questa
+topologia di amplificatori. La potenza di segnale consegnata al carico vale:
+$$ P_{rf} = \frac {i_{rf}^2 R}{2}. $$
+La potenza DC assorbita dall'alimentazione è:
+$$ P_{DC} = I_{DC} V_{dd} = i_{rf} V_{dd}. $$
+L'efficenza di \emph{drain} è quindi:
+$$ \eta = \frac{i_{rf} R}{2 V_{dd}} .$$
+che raggiunge il massimo quando $i_{rf} R = V_{dd}$ ed è pari al $50\%$. Tenuto
+conto delle non idealità circuitali valori pratici di questa efficenza si
+aggirano attorno al $30-35\%$\cite{LeeDesign}. A causa della potenza di ingresso
+inoltre la \gls{pae} sarà ancora più bassa.
+
+\subsection{Classe B}
+
+La scarsa efficenza della classe A è, come si è visto, dovuta alla corrente di
+polarizzazione elevata. Riducendola è possibile diminuire la dissipazione nel
+transistor poiché si riduce la frazione di periodo durante la quale tensione e
+corrente di collettore sono simultaneamente non nulle.
+
+Negli amplificatori in classe B il punto di lavoro è posizionato in modo tale
+che il dispositivo sia spento per metà di ogni ciclo. Questo punto di lavoro
+garantisce, come per la classe A, la proporzionalità tra potenza di ingresso
+e potenza di uscita. La maggior parte degli amplificatori in classe B sono
+organizzati secondo una topologia \emph{push-pull} a due transistor. In tal
+caso un transistor è attivo durante la semionda positiva del segnale di
+ingresso e l'altro durante quella negativa.
+
+\begin{figure}[h!]
+	\centering
+	\begin{subfigure}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.95\linewidth]{images/waveform_B.png}
+		\caption{}
+		\label{fig:waveformB}
+	\end{subfigure}% suppress blank space
+	\begin{subfigure}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.95\linewidth]{images/loadline_B.png}
+		\caption{}
+		\label{fig:loadlineB}
+	\end{subfigure}
+	\caption{Forme d'onda (a) e corrispondente retta di carico (b) per un
+		amplificatore in classe B}
+\end{figure}
+
+Avendo posto per definizione:
+\[ i_C (t) = \left\{ \begin{array}{ll}
+    i_{rf} \cos(\omega_0 t) & \mbox{se $i_C > 0$}\\
+    0                       & \mbox{altrimenti}
+\end{array} \right. ,\]
+per conoscere la tensione di uscita $v_o$ è necessario ricavare l'ampiezza della
+componente fondamentale della corrente di collettore e moltiplicarla per la
+resistenza di carico~\cite{LeeDesign}:
+$$ i_{fund} = \frac{2}{T} \int_{0}^{T/2} \left[ i_{rf} \cos(\omega_0 t)
+\sin(\omega_0 t) \right] dt = \frac{i_{rf}}{2} ,$$
+da cui $ v_{o} \approx -\frac{i_{rf}}{2} R_L \cos(\omega_0 t) $.
+
+Dato che il massimo valore che può essere assunto da $v_o$ è pari a $V_{dd}$
+allora il massimo valore che può essere assunto da $i_{rf}$ è
+$$ i_{rf,max} = \frac{2 V_{dd}}{R_L}. $$
+Come si evince dalle precedenti relazioni la corrente di collettore di picco e
+la massima tensione di uscita sono le stesse del classe A.
+
+Per calcolare la \emph{drain efficiency} è necessario calcolare la
+massima potenza di uscita che vale:
+$$ P_{rf max} = \frac{V_{dd}^2}{2 R_L}. $$
+Il valore DC della corrente di collettore è:
+$$ I_C = \frac{1}{T}\int_{0}^{T/2} \frac{2V_{dd}}{R_L} \sin(\omega_0 t) ~dt
+= \frac{2V_{dd}}{\pi R_L}. $$
+Tenuto conto che la tensione di collettore a riposo è pari a $V_{dd}$ la massima
+efficenza per un amplificatore in classe B è:
+$$ \eta = \frac{\pi}{4} \approx 78,5\%, $$
+considerevolmente superiore a quella ottenibile dall'amplificatore in classe A.
+
+\subsection{Classe C}
+
+Nell'amplificatore in classe B si è ottenuta una maggiore efficenza portando
+il tempo in cui il transistor è attivo a metà del periodo. Questo concetto può
+essere generalizzato riducendo ulteriormente l'angolo di conduzione. Così
+facendo si ottiene un amplificatore in classe C.
+
+Il transistor polarizzato in classe C consegna al carico uno stretto impulso di
+corrente ad ogni ciclo. Il segnale di uscita non segue più quello di ingresso
+e il circuito si comporta in maniera non lineare. Le armoniche generate sono
+considerevoli e dunque la rete di adattamento deve essere dimensionata in modo
+da risuonare alla frequenza di interesse~\cite{RazaviRF}. Questo fa sì che
+anche l'impedenza vista dal collettore transistor risuoni alla frequenza
+$\omega_0$ e quindi la tensione sia sull'antenna che sul dispositivo attivo è
+sinusoidale.
+
+La differenza tra gli stadi in classe C e classe B sta nell'angolo di
+conduzione, convenzionalmente indicato con $\theta$. Al diminuire di $\theta$
+il transistor è acceso per un tempo minore e quindi dissipa meno potenza. Per
+la stessa ragione tuttavia il dispositivo consegna meno potenza al carico.
+
+Se al collettore la tensione raggiunge un'ampiezza di picco pari a $V_{dd}$ e
+la corrente è assimilabile a una sinusoide rettificata a singola semionda e
+troncata, la massima efficenza al variare di $\theta$ vale~\cite{Krauss80solid}:
+$$ \eta = \frac{1}{4} \frac{\theta - \sin(\theta)}{\sin(\theta / 2) -
+	(\theta / 2) \cos(\theta / 2)} .$$
+
+L'efficenza tende al $100\%$ per $\theta$ che tende a zero. Tuttavia
+all'aumentare di tale parametro la potenza di uscita tende ad annullarsi (si
+confronti la Figura~\ref{fig:classC_curves}). \`E infatti possibile dimostrare
+che~\cite{Krauss80solid}:
+$$ P_{out} \propto \frac{\theta - \sin(\theta)}{1 - \cos(\theta / 2)} .$$
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.85\textwidth]{images/classC_curves.png}
+	\caption{Confronto tra potenza di uscita ed efficenza al variare dell'angolo
+		di conduzione $\theta$}
+	\label{fig:classC_curves}
+\end{figure}
+
+In altre parole uno stadio in classe C fornisce un'efficenza elevata solo se
+consegna al carico una frazione della potenza che consegnerebbe se fosse
+polarizzato in classe A. Questo significa che per ottenere la stessa potenza da
+questo tipo di amplificatori è necessario utilizzare transistor di dimensioni
+considerevoli.
+
+\subsection{Classe AB}
+
+L'amplificatore in classe AB, come suggerisce il nome stesso, conduce per un
+intervallo di tempo tra il 50 e il 100\% in relazione al punto di lavoro scelto.
+Conseguentemente la sua linearità e l'efficenza sono ad un livello intermedio
+tra quello di classe B e quello di classe A. Questo compromesso risulta
+solitamente soddisfacente e la maggior parte degli amplificatori sono
+annoverati in questa classe.
+
+Le formule per potenza ed efficienza ricavate per il classe C sono valide per
+qualsiasi valore di $\theta$ e dunque sono in grado di prevedere anche il
+comportamento di questa classe. Per avere un'idea dell'efficenza raggiungibile
+si confronti ancora una volta la Figura~\ref{fig:classC_curves}, in particolare
+la classe AB si trova ad operare all'interno dell'intervallo
+$ \pi < \theta < 2 \pi $.
+
+\subsection{Classe D}
+
+L'efficenza degli amplificatori di potenza può essere aumentata riducendo
+l'angolo di conduzione, a scapito della potenza di uscita oppure aumentando
+l'ampiezza del segnale di ingresso fino a far saturare i
+transistor~\cite{Leenaerts07circuit}. Negli amplificatori in classe D si
+sfrutta la seconda opzione e i transistor si comportano come interruttori
+anziché come generatori di corrente.
+
+In questo modo, idealmente, non si ha mai presenza contemporanea di tensione e
+corrente sul dispositivo e quindi la potenza dissipata è nulla. Quando un
+interruttore ideale è aperto la tensione ai suoi capi è massima mentre la
+corrente è nulla; quando invece l'interruttore è chiuso la corrente è massima
+ma la tensione è nulla. Di conseguenza la massima efficenza teoricamente
+raggiungibile è pari al 100\%~\cite{LeeDesign, Leenaerts07circuit,
+Krauss80solid}. Il comportamento reale devia dalla descrizione di cui sopra a
+causa delle resistenze parassite, della tensione di saturazione dei transistor
+e dei tempi di accensione e spegnimento non nulli~\cite{Krauss80solid}.
+
+Gli amplificatori in classe D impiegano tipicamente due transistor in topologia
+\emph{push-pull} avente come carico un circuito risonante alla frequenza
+della portante $\omega_0$ (Figura~\ref{fig:classD}). Di conseguenza, oltre ai
+fattori precedentemente elencati, a limitare l'efficienza è anche la non
+perfetta sincronizzazione tra i due interruttori. Se infatti un transistor
+inizia a condurre mentre l'altro non è completamente spento la potenza dissipata
+nei dispositivi diventa considerevole.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.45\textwidth]{circuits/classD.pdf}
+	\caption{Schema elettrico di un amplificatore in classe D}
+	\label{fig:classD}
+\end{figure}
+
+Le non idealità circuitali sono sempre meno trascurabili all'aumentare della
+frequenza di lavoro. Questo fa sì che gli amplificatori di questa classe
+trovino largo impiego a basse frequenze mentre non siano praticamente utilizzati
+nell'ambito delle \gls{mmwave}~\cite{LeeDesign}.
+
+\subsection{Classe E}
+
+L'amplificatore in classe E~\cite{Sokal75} si propone di mitigare il principale
+difetto degli amplificatori in classe D, ovvero l'elevata dissipazione di
+potenza dovuta alle non idealità circuitali che si presentano durante
+l'accensione e lo spegnimento dei transistor.
+
+Questi amplificatori impiegano un transistor collegato ad una rete reattiva come
+in Figura~\ref{fig:generalized_pa}. Il dispositivo attivo è fatto operare come
+un interruttore mentre la rete reattiva deve garantire abbastanza gradi di
+libertà da far sì che la tensione ai capi dell'interruttore e la sua derivata
+siano nulle al momento dell'accensione e dello spegnimento. In questo modo la
+dissipazione di potenza è ridotta e l'efficenza teorica continua ad essere del
+100\%~\cite{LeeDesign, RazaviRF, Leenaerts07circuit, Krauss80solid}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.75\textwidth]{images/classEwaveforms.png}
+	\caption{Forme d'onda di tensione e corrente sul transistor di un
+		amplificatore in classe E~\cite{RazaviRF}}
+	\label{fig:classEwaveforms}
+\end{figure}
+
+Il principale difetto di questa classe di amplificatori è l'elevata tensione che
+si presenta tra collettore ed emettitore del
+transistor~\cite{Leenaerts07circuit} che raggiunge approssimativamente
+$3,6 V_{dd}$~\cite{LeeDesign} aumentando quindi lo \emph{stress} del
+dispositivo attivo. Per questa ragione \emph{design} di questo tipo non sono
+facilmente scalabili alle nuove tecnologie a basso consumo (e quindi con una
+minore tensione di \emph{breakdown}).
+
+\subsection{Classe F}
+
+La classe F~\cite{Tyler58, Fuzik70, Raab76} è probabilmente il metodo più
+antico per migliorare l'efficenza di un \gls{pa} il cui dispositivo attivo
+opera da interruttore~\cite{Krauss80solid}.
+
+\`E anche conosciuta con il nome di \emph{biarmonica} e \emph{poliarmonica}.
+\`E caratterizzata da un singolo transistor connesso a una rete di carico
+(Figura~\ref{fig:generalized_pa}) che si comporta come un cortocircuito per
+tutte le armoniche pari della fondamentale mentre per le armoniche dispari è un
+aperto.
+
+Se il transistor è fatto operare come un interruttore le terminazioni reattive
+fanno sì che le armoniche dispari non vedano alcun carico se non la resistenza
+di uscita del dispositivo attivo stesso. Quindi al collettore idealmente si ha
+un'onda quadra. L'unica corrente che scorre nel carico è quella alla
+fondamentale, perciò la corrente di collettore ha un andamento sinusoidale
+raddrizzato a singola semionda~\cite{LeeDesign}. Viste le forme d'onda, sul
+dispositivo non si ha mai presenza contemporanea di tensione e corrente
+quindi la potenza dissipata è nulla e l'efficenza massima è pari al $100\%$.
+
+Tipicamente la rete di carico è realizzata interponendo una linea di
+trasmissione a mezz'onda tra il carico (che risuona alla $\omega_0$) e il
+dispositivo attivo.
+
+La realizzazione di linee di trasmissione in tecnologia integrata richiede una
+quantità di area molto elevata. Perciò spesso si approssima il comportamento
+della linea tramite più risuonatori L-C serie accordati alle varie armoniche
+dispari. Maggiore è il numero di risuonatori meglio è approssimato il
+comportamento della linea e quindi meglio è raggiunta l'efficenza massima. La
+Tabella~\ref{tab:classF} mostra l'efficenza massima raggiungibile al variare
+del numero di armoniche utilizzate. Si noti come all'aumentare del numero di
+armoniche diminuisca l'incremento di efficienza. Oltre la terza armonica
+l'aumento della resa ottenuto aggiungendo un risuonatore è spesso cancellato
+dai parassiti introdotti dai componenti passivi.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|c|}
+		\hline
+		n      & 1    & 2      & 3      & 4      & 5      & $\infty$ \\ \hline
+		$\eta$ & 50\% & 71,7\% & 81,6\% & 86,6\% & 90,4\% & 100\%    \\ \hline
+	\end{tabular}
+	\caption{Efficenza massima raggiungibile e numero di armoniche del
+		carico~\cite{Raab01}.}
+	\label{tab:classF}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/classF.png}
+    \caption{Forme d'onda per un amplificatore in classe F al diminuire del
+		numero di armoniche~\cite{Raab01}.}
+    \label{fig:classFwaveforms}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{images/classes.png}
+	\caption{Classi di \gls{pa}, ampiezza dell'ingresso e angolo di
+		conduzione\cite{Leenaerts07circuit}}
+	\label{fig:PA_classes}
+\end{figure}
+
+\clearpage
+\section{Classe J}\label{sec:classJ}
+
+Essendo questa classe l'ambito principale del presente lavoro si è deciso di
+dedicarle una sezione a parte, fornendo una spiegazione dettagliata del suo
+funzionamento.
+
+Il teorema del massimo trasferimento di potenza~\cite{GuarnieriET},
+contrariamente a quanto ci si potrebbe aspettare, non è adatto alla
+progettazione di amplificatori di potenza. La prima ragione è dovuta alla
+difficoltà di definizione dell'impedenza per sistemi non lineari a largo
+segnale. In secondo luogo, anche se l'impedenza fosse ben definita, la massima
+efficenza che si potrebbe raggiungere sarebbe pari al 50\%~\cite{LeeDesign}.
+Per questa ragione tutti i \gls{pa} sono progettati per consegnare al carico la
+potenza desiderata con la massima efficienza possibile.
+
+Nelle classi canoniche come la A, AB, B o C l'impedenza di carico è
+dimensionata in modo da essere resistiva alla fondamentale e un cortocircuito
+a tutte le altre armoniche. Questa scelta non da luogo alla massima efficenza a
+causa delle non idealità nel comportamento dei transistor e della presenza dei
+componenti parassiti.
+
+Se invece, alla fondamentale e alla seconda armonica, tramite la rete di
+adattamento si aggiunge all'impedenza di carico una componente reattiva
+piuttosto consistente si ottiene che la tensione al collettore esibisce degli
+ampi impulsi ed è ridotto il tempo di sovrapposizione tra tensione e corrente.
+Conseguentemente la potenza media dissipata è diminuita e l'efficenza è
+riportata presso il valore  ideale~\cite{Cripps06rf}. Grazie alla particolare
+impedenza vista dal transistor gli amplificatori in classe J ottengono
+un'elevata efficenza su una banda larga unitamente ad un'ottima
+linearità~\cite{Alizadeh16}.
+
+L'impedenza di carico va ad interagire con le capacità parassite del
+transistor che ai grandi segnali non sono lineari. Inoltre diversi
+transistor presentano parassiti diversi. Risulta quindi difficoltoso
+determinarne analiticamente il valore. Una possibile soluzione che tiene conto
+di queste non idealità è l'uso della tecnica denominata
+\emph{load pull}~\cite{Cripps06rf}.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{images/load-pull.png}
+    \caption{Schema di un circuito di test per il
+    	\emph{load pull}~\cite{Sarkar14}.}
+    \label{fig:loadpull}
+\end{figure}
+
+Questa tecnica consiste nel caricare l'amplificatore con impedenze complesse
+sia alla fondamentale che alla seconda e terza armonica (le armoniche
+successive portano benefici trascurabili) per determinare quelle che
+garantiscono il raggiungimento dell'efficenza massima alla potenza desiderata.
+
+Il \emph{load-pull} è utilizzabile nel caso di amplificatori a componenti
+discreti dove è possibile caratterizzare direttamente i componenti fisici. Nel
+caso di realizzazioni integrate la riuscita di tale procedimento dipende dalla
+bontà dei modelli utilizzati in fase di simulazione e spesso non garantisce i
+risultati sperati.
+
+La soluzione più percorribile nel caso dei circuiti integrati è quella di
+esplorare le forme d'onda di tensione e corrente ai capi del transistor quando
+si introducono armoniche superiori alla prima per trovare delle impedenze di
+carico che, inglobando o cancellando le capacità parassite ripristinino la
+massima efficenza della classe B.
+
+Si consideri un amplificatore come quello in Figura~\ref{fig:generalized_pa} il
+cui transistor opera in classe B. Tale transistor è modellato da un generatore
+di corrente tale che:
+\[ i_C (t) = \left\{ \begin{array}{ll}
+	    i_{rf} \cos(\omega_0 t) & \mbox{se $i_C > 0$}\\
+        0                       & \mbox{altrimenti}\ .
+\end{array} \right. \]
+
+Per $\theta = \omega t$ è possibile definire le forme d'onda di tensione e
+corrente sul dispositivo come:
+$$V(\theta) = {V_{DC}} + \sum_{n=1}^{N}{\left[V_{nr}\cos(n\theta) +
+V_{nq}\sin(n\theta)\right]} ,$$
+$$I(\theta) = {I_{DC}} + \sum_{n=1}^{N}{\left[I_{nr}\cos(n\theta) +
+I_{nq}\sin(n\theta)\right]} .$$
+
+Normalizzando poi l'ampiezza delle armoniche relativamente al valore di riposo
+si ha:
+$$v_{nr} = \frac{V_{nr}}{V_{DC}} \quad i_{nr} = \frac{I_{nr}}{I_{DC}} $$
+$$v_{nq} = \frac{V_{nq}}{V_{DC}} \quad i_{nq} = \frac{I_{nq}}{I_{DC}} $$
+da cui:
+$$v(\theta) = 1 + \sum_{n=1}^{N}{\left[v_{nr}\cos(n\theta) +
+v_{nq}\sin(n\theta)\right]} $$
+$$i(\theta) = 1 + \sum_{n=1}^{N}{\left[i_{nr}\cos(n\theta) +
+i_{nq}\sin(n\theta)\right]}$$
+
+Arrestando lo sviluppo in serie di Fourier alla seconda armonica, per la
+corrente di collettore risulta:
+$$ i(\theta) = \frac{1}{\pi} + \frac{1}{2} \cos(\theta) -\frac{2}{3\pi}
+	\cos(2\theta) .$$
+Per la tensione si vuole che la sola potenza attiva consegnata al carico sia
+quella della fondamentale. Inoltre si vuole che il suo contenuto armonico sia
+sufficientemente basso da limitare il numero di armoniche da gestire nella rete
+di adattamento~\cite{Canning14}. Un elevato numero di zeri e poli aumenta
+infatti le perdite all'interno di tale rete. Viste inoltre le frequenze
+utilizzate si può assumere che la capacità collettore-emettitore si
+comporti come un cortocircuito per le armoniche di ordine elevato. Perciò
+arrestandosi anche in questo caso alla seconda armonica, si può scrivere:
+$$ v(\theta) = 1 - v_{1r} \cos(\theta) + v_{1q} \sin(\theta)
+	+ v_{2q}\sin(n\theta) ,$$
+che parametrizzata diventa:
+$$ v(\theta) = (1 - \beta \cos(\theta))(1 - \alpha \sin(\theta)) .$$
+
+La classe J, descritta da Cripps~\cite{Cripps06rf} che riconosce lavori
+precedenti di Raab~\cite{Raab01}, parte da un amplificatore in classe B,
+individuando le condizioni sulla tensione e la corrente che la caratterizzano.
+In particolare si deve avere al collettore (\emph{drain}) del transistor una
+tensione sempre positiva che \emph{sfiori} lo zero senza transizioni brusche
+dovute allo spegnimento del transistor. In termini matematici si è interessati a
+quei valori di $\alpha$ e $\beta$ tali per cui esiste $\theta \in [0,~2\pi)$
+tale che:
+$$ v(\theta) = 0, \quad v'(\theta) = 0 .$$
+
+Da tali condizioni si ottiene una gamma di possibili variazioni per $\alpha$ e
+$\beta$ tutte che soddisfano la condizione di classe B sopra definita:
+$$ -1 \leq \alpha \leq 1, \quad 0 \leq \beta \leq 1 .$$
+Scegliendo i parametri in tale intervallo è mantenuta la linearità e
+l'efficenza massima tipiche degli amplificatori in classe B.
+
+Dal valore di $\beta$ dipende l'ampiezza di $v_{1R}$ ($\beta = 1$ fa sì che
+$v_{1R} = 1$) ovvero della parte reale della tensione sul carico. Dunque da esso
+dipendono efficienza e potenza trasmessa al carico. Ha perciò senso scegliere
+il valore massimo: $\beta = 1$. Al variare di $\alpha$ varia l'ampiezza della
+parte reattiva alla prima e alla seconda armonica. La classe J si ottiene per
+$\alpha = 1$, è possibile anche definire la classe J* scegliendo $\alpha = -1$.
+Si noti come il vecchio funzionamento in classe B è ottenuto per $\alpha = 0$.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.75\textwidth]{images/I_V.png}
+	\caption{Forme d'onda ai capi del transistor per un amplificatore in classe
+		J ideale}
+	\label{fig:waveformJ}
+\end{figure}
+
+A partire dalle trasformate è possibile ricavare l'impedenza di carico che il
+transistor deve vedere alla prima e alla seconda armonica. In particolare per
+la classe J ideale ($\alpha = 1$) si deve avere:
+$$ Z_1 := \frac{V_1}{I_1} = (1 + j) \frac{2 V_{DC}}{I_{DC}} = (1 + j) R_L ,$$
+$$ Z_2 := \frac{V_2}{I_2} =  -j\frac{3 \pi}{4} \frac{V_{DC}}{I_{DC}} =
+	-j \frac{3 \pi}{8} R_L .$$
+I valori così ricavati per l'impedenza saranno utilizzati per sintetizzare il
+carico in fase di progetto. Per la classe J* ($\alpha = -1$) il segno della
+parte immaginaria delle impedenze si inverte, ottenendo un carico capacitivo
+alla prima armonica e induttivo alla seconda.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/loadline_J.png}
+    \caption{Retta di carico per un amplificatore in classe J con le stesse
+   		condizioni di polarizzazione di Figura~\ref{fig:loadlineB}}
+    \label{fig:loadlineJ}
+\end{figure}
+
+Si è dunque ottenuto un carico in cui le componenti reattive permettono di
+compensare gli effetti dei componenti parassiti del transistor pur mantenendo
+l'ottimo compromesso tra efficenza e linearità di un amplificatore in classe B.
+C'è tuttavia un prezzo da pagare per la maggiore efficenza, ovvero una maggiore
+tensione di picco al collettore. L'effetto è comunque molto meno marcato
+rispetto a quanto avviene per le classi E oppure F, rendendo il classe J
+un'alternativa percorribile per ottenere efficienze elevate con tecnologie
+scalate e bassa tensione di \emph{breakdown}.
+\\Si confrontino a tal proposito le forme d'onda (Figura~\ref{fig:waveformB} e
+Figura~\ref{fig:waveformJ}) e le rette di carico (Figura~\ref{fig:loadlineB} e
+Figura~\ref{fig:loadlineJ}) per un amplificatore in classe B e classe J ideali.
+
+\subsection{Contorni di clipping}
+
+Poiché la potenza è consegnata al carico alla prima armonica
+l'efficenza di un amplificatore in classe J può essere scritta come:
+$$\eta=\frac{V_1 \cdot I_1}{2 \cdot V_{DC} I_{DC}} = \frac{v_1 \cdot i_1}{2}.$$
+
+Nella tecnologia integrata e senza l'uso delle linee di trasmissione risulta
+difficoltoso sintetizzare un carico come quello richiesto da questa classe
+operativa. \'E tuttavia possibile ottenere un buon grado di approssimazione. Le
+non idealità circuitali inoltre contribuiscono ad allontanare l'amplificatore
+dal perfetto funzionamento in classe J. I contorni di \emph{clipping} permettono
+di individuare tutta una famiglia di impedenze alla prima e seconda armonica che
+continuano a garantire l'operatività in questa classe, seppure con una ridotta
+efficenza. Tramite questi contorni dunque è possibile stimare la bontà del
+progetto e quantificare in maniera teorica l'efficenza massima raggiunta da un
+determinato carico.
+
+I contorni di \emph{clipping} permettono di definire un insieme di forme d'onda
+tutte che \emph{sfiorano} lo zero. Per qualsiasi impedenza alla fondamentale
+($Z_1$) è possibile calcolare e mostrare sulla carta di Smith una zona per
+le impedenze alla seconda armonica ($Z_2$) che garantiscono il funzionamento in
+classe J ($\exists ~ \theta \in [0,2\pi) ~|~ v(\theta) = 0, ~ v'(\theta) = 0$).
+Si ottiene così una regione del piano all'interno della quale le forme d'onda
+sono sempre sopra allo zero mentre all'esterno ne scendono al disotto, causando
+lo spegnimento del transistor e dunque forti non linearità~\cite{Canning14}.
+
+Per ottenere questi contorni si aggiungono gradi di libertà alla forma d'onda
+della tensione sul dispositivo:
+$$ v(\theta) = (1 - \cos(\theta + \delta))(1 + \beta\sin(\theta + \gamma)),
+	\quad -1 \leq \beta \leq 1; ~ 0 \leq \delta,\gamma < 2\pi, $$
+la quale ora gode di tre interessanti proprietà:
+\begin{enumerate}
+	\item L'introduzione dei parametri $\delta$ e $\gamma$ produce uno
+		sfasamento e conseguentemente fa sì che il termine in seno e quello in
+		coseno abbiano sia una parte reale che una immaginaria. Tramite la
+		sovrapposizione delle due parti reali è possibile ottenere un'ampiezza
+		per $v_{1r}$ maggiore o minore di uno.
+	\item Se i valori dei parametri si trovano all'interno degli intervalli
+		specificati le condizioni di classe J sono sempre verificate.
+	\item Avendo tre gradi di libertà è possibile dimostrare (si
+		confronti \cite{Canning14}) che fissate $v_{1r}$ e $v_{1q}$ si ottiene
+		un sistema lineare di equazioni che permette di ricavare i valori di
+		due dei parametri rispetto al terzo.
+\end{enumerate}
+
+L'ultimo punto suggerisce che le soluzioni dell'equazione sopraindicata, fissati
+$v_{1r}$ e $v_{1q}$, rappresentano un caso limite per il comportamento delle
+forme d'onda. Questo caso limite prende il nome di contorno di \emph{clipping}.
+Da una parte di questo limite la tensione non raggiungerà mai lo zero,
+dall'altra scenderà sotto di esso.
+
+Per ricavare l'ampiezza delle componenti normalizzate a partire dai parametri si
+ricorre allo sviluppo in serie di Fourier di $v(\theta)$:
+$$ v_{1r} = \frac{\beta\sin(\gamma) - \cos(\delta)}
+	{1 - \frac{\beta}{2}\sin(\gamma-\delta)} \quad
+	v_{1q} = \frac{\beta\cos(\gamma) + \sin(\delta)}
+	{1 - \frac{\beta}{2}\sin(\gamma-\delta)} $$
+$$ v_{2r} = \frac{-\frac{\beta}{2}\sin(\gamma + \delta)}
+    {1 - \frac{\beta}{2}\sin(\gamma-\delta)} \quad
+    v_{2q} = \frac{\frac{\beta}{2}\cos(\gamma + \delta)}
+    {1 - \frac{\beta}{2}\sin(\gamma-\delta)} .$$
+
+L'impedenza di carico è più sensibile alle variazioni dei componenti ad alta
+frequenza. Di conseguenza durante la progettazione si fissa prima il
+comportamento alla fondamentale e poi quello alle armoniche successive.
+Conviene perciò risolvere le equazioni di cui sopra considerando nota la
+fondamentale.
+
+Matematicamente per una tensione fondamentale fissata
+$ [\bar{v}_{1r}, \bar{v}_{1q}] $ (e quindi una $Z_1$ nota) esiste un insieme di
+soluzioni
+$$ \mathcal{S} = \{ [\beta_1, \gamma_1, \delta_1], \ldots
+	,[\beta_n, \gamma_n, \delta_n]\} $$
+che danno luogo a $ \bar{v}_{1r} $ e $ \bar{v}_{1q} $. A partire da
+$ \mathcal{S} $ è possibile calcolare le corrispondenti ampiezze della seconda
+armonica:
+$$ \mathcal{S}_2 = \{ [v_{2r,1}, v_{2q,1}], \ldots, [v_{2r,n}, v_{2q,n}] \} .$$
+
+Note tali ampiezze si possono calcolare le impedenze che, partendo dalla
+corrente di collettore, danno luogo alla forma d'onda desiderata. Se mostrate
+sulla carta di Smith si ottengono delle curve come quelle rappresentate in
+Figura~\ref{fig:clipping_contours}. Si noti come al diminuire della
+fondamentale (e quindi dell'efficenza massima) aumenti lo spazio di variazione
+disponibile per l'impedenza alla seconda armonica.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.6\textwidth]{images/contours.png}
+	\caption{Contorni di clipping per alcuni valori della
+		fondamentale\cite{Canning14}}
+	\label{fig:clipping_contours}
+\end{figure}
+
+In Figura~\ref{fig:v_sweep} è mostrato un periodo della tensione ai capi del
+dispositivo, al variare dell'impedenza di carico alla seconda armonica lungo il
+contorno di clipping per $v_1 = 0,9+j0,9$. Si osservi come il picco della forma
+d'onda sia da circa 2,5 a 3 volte la tensione di riposo e come la tensione non
+diventi mai negativa ma approcci lo zero senza transizioni brusche, in accordo
+con la teoria discussa.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.75\textwidth]{images/V_sweep.png}
+	\caption{Tensione ai capi del transistor al variare dell'impedenza lungo
+		il contorno di clipping individuato da $v_1 = 0,9+j0,9$}
+	\label{fig:v_sweep}
+\end{figure}
+
+\section{Modello dei trasformatori}\label{sec:xfrm_model}
+L'uso dei trasformatori è molto diffuso nella realizzazione di \gls{pa} alle
+onde millimetriche perché semplificano il \emph{layout} e risultano più
+efficienti delle reti di adattamento a componenti discreti. In particolare il
+circuito sviluppato nella presente tesi fa uso di due trasformatori: uno in
+uscita per sintetizzare il carico richiesto dalla classe J e uno in ingresso per
+effettuare l'adattamento in potenza. Scopo di questa sezione è chiarire il
+modello utilizzato in fase di progetto e l'annessa simbologia.
+
+Un trasformatore è un sistema accoppiato di induttori
+(Figura~\ref{fig:transformer}). Un flusso variabile nell'induttanza al primario
+induce una tensione variabile nell'avvolgimento
+secondario~\cite{LeeDesign,GuarnieriET}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\textwidth]{circuits/transformer.pdf}
+    \caption{Simbolo circuitale di un trasformatore con accoppiamento
+    	imperfetto}
+    \label{fig:transformer}
+\end{figure}
+
+Detta $L_1$ l'induttanza al primario   con il secondario aperto e $L_2$
+l'induttanza al secondario con il primario aperto il comportamento di un
+trasformatore senza perdite ma con accoppiamento imperfetto è descritto dalle
+equazioni:
+$$ v_1 = L_1 \frac{di_1}{dt} + M \frac{di_2}{dt} $$
+$$ v_2 = M \frac{di_1}{dt} + L_1 \frac{di_2}{dt} ,$$
+dove M prende il nome di mutua induttanza tra gli avvolgimenti. Da esso è
+possibile definire il coefficiente di accoppiamento che indica la bontà con cui
+il flusso magnetico è trasferito dal primario al secondario:
+$$ k = \frac{M}{\sqrt{L_1 L_2}} .$$
+
+Esistono vari circuiti equivalenti per il trasformatore di
+Figura~\ref{fig:transformer}~\cite{GuarnieriET}. In questa tesi si usa il
+modello mostrato in Figura~\ref{fig:transformer_model}~\cite{LeeDesign}, dove:
+$$ L_{1e} = L_1 (1 - k^2), \quad L_{1p} = L_1 k^2 ,$$
+$$ n = \frac{L_2}{M} = \sqrt{\frac{L_2}{L_1}} ~.$$
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.45\textwidth]{circuits/transformer_model.pdf}
+    \caption{Modello equivalente del trasformatore in
+		Figura~\ref{fig:transformer}}
+    \label{fig:transformer_model}
+\end{figure}
+
+Questo modello fa uso di un trasformatore ideale e di un'induttanza di perdita
+$L_{1e}$ per tenere conto del flusso che non viene trasferito al secondario.
+L'induttanza di magnetizzazione $L_{1p}$ invece modella quella porzione del
+primario che partecipa nell'accoppiamento. Se il coefficiente di accoppiamento è
+prossimo ad uno l'induttanza di magnetizzazione è prossima all'induttanza al
+primario mentre quella di perdita scompare, ottenendo un trasformatore ideale.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.4\textwidth]{circuits/two-port.pdf}
+	\caption{Generico doppio-bipolo}
+	\label{fig:two-port}
+\end{figure}
+
+Tra i vari modelli per descrivere il trasformatore è spesso utilizzato anche
+quello del doppio bipolo a parametri Z (Figura~\ref{fig:two-port}). A partire
+dai parametri Z è possibile ricondursi al modello equivalente sopra descritto
+facendo uso delle seguenti relazioni~\cite{Zhao15cmos}:
+$$ L_1 = \frac{\Im \{ Z_{11} \}}{\omega} \quad
+Q_1 = \frac{\Im \{ Z_{11} \}}{\Re \{ Z_{11} \}} $$
+$$ L_2 = \frac{\Im \{ Z_{22} \}}{\omega} \quad
+Q_2 = \frac{\Im \{ Z_{22} \}}{\Re \{ Z_{22} \}} $$
+$$ k = \sqrt{\frac{\Im \{Z_{12} \} \Im \{ Z_{21} \}}
+                  {\Im \{Z_{11} \} \Im \{ Z_{22} \}}} .$$
+Si tenga presente che la rappresentazione a parametri Z può tenere conto delle
+perdite nelle induttanze del trasformatore. Ecco perché a partire da essi è
+possibile definire il fattore di qualità ($Q_1$ e $Q_2$) degli avvolgimenti.
+
+\`E anche possibile calcolare l'efficienza nel trasferimento di potenza di un
+trasformatore. Il suo valore massimo ($\eta_{MAX}$) si ottiene dalla formula
+\cite{Aoki02}:
+$$ \eta_{MAX} = \frac{P_{out}}{P_{in}} = \left[ 1 + \frac{2}{Q_1 Q_2 k^2}
+	+ 2 \sqrt{\left(1 + \frac{1}{Q_1 Q_2 k^2}\right) \frac{1}{Q_1 Q_2 k^2}}
+	~\right]^{-1} .$$
+Come si poteva intuire l'efficenza è massimizzata per k prossimo
+all'unità e fattori di qualità elevati.
+\end{document}

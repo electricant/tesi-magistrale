@@ -1,0 +1,104 @@
+\documentclass[a4paper, 12pt]{memoir}
+\usepackage[final]{microtype} % better looking text
+\usepackage[a4paper, bindingoffset=1cm]{geometry}
+\usepackage[pdfusetitle]{hyperref} % For correct metadata
+\usepackage[usenames,dvipsnames,svgnames,table]{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{subfiles}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage[acronym]{glossaries}
+\usepackage{subcaption}
+
+\makeglossaries
+
+\author{Paolo Scaramuzza}
+\title{Progetto di un amplificatore di potenza in classe J in tecnologia
+	bipolare}
+\date{} % HACK: avoids date in the title
+
+\begin{document}
+% Acronym definitions
+\newacronym{5G}{5G}{standard di quinta generazione per le comunicazioni mobili}
+\newacronym{pa}{PA}{amplificatore di potenza}
+\newacronym{pae}{PAE}{\emph{power added efficiency}}
+\newacronym{bjt}{BJT}{transistor bipolare a giunzione}
+\newacronym{vni}{VNI}{\emph{visual networking index}}
+\newacronym{iot}{IoT}{internet delle cose}
+\newacronym{lte}{LTE}{\emph{long term evolution}}
+\newacronym{mmwave}{mmWave}{banda di frequenza millimetrica}
+\newacronym{sdma}{SDMA}{\emph{spatial-division multiple access}}
+\newacronym{wlan}{WLAN}{reti locali \emph{wireless}}
+\newacronym{pan}{PAN}{\emph{personal area network}}
+\newacronym{cmos}{CMOS}{\emph{complementary metal–oxide–semiconductor}}
+\newacronym{sige}{SiGe}{silicio-germanio}
+\newacronym{mos}{MOS}{transistor metallo-ossido-semiconduttore}
+\newacronym{kcl}{KCL}{legge di Kirkhoff delle correnti}
+\newacronym{kvl}{KVL}{legge di Kirkhoff delle tensioni}
+\newacronym{am-pm}{AM-PM}{\emph{amplitude modulation to phase modulation}}
+
+% insert front page
+\pagenumbering{gobble} % no page numbers
+\subfile{tex/front}
+
+% thanks page
+\cleardoublepage{}
+\begin{vplace}
+\begin{minipage}{0.25\textwidth}
+\begin{flushleft}
+% empty
+\end{flushleft}
+\end{minipage}
+\begin{minipage}{0.75\textwidth}
+\begin{flushright}
+	\emph{A mio nonno Alessandro che per primo mi ha mostrato un saldatore a
+		stagno. E ai miei genitori che non avevano idea di cosa avrebbero
+		iniziato regalandomene uno.}
+\end{flushright}
+\end{minipage}
+\end{vplace}
+
+% Abstract
+\cleardoublepage{}
+\pagenumbering{roman}
+\begin{vplace}[0.7]
+	\subfile{tex/abstract}
+\end{vplace}
+
+% Index
+\cleardoublepage{}
+\newpage
+\tableofcontents
+
+% Introduction
+\cleardoublepage{}
+\pagenumbering{arabic}
+\subfile{tex/intro.tex}
+
+% First chapter
+\cleardoublepage{}
+\subfile{tex/chapter1.tex}
+
+% Second chapter
+\cleardoublepage{}
+\subfile{tex/chapter2.tex}
+
+% Third chapter
+\cleardoublepage{}
+\subfile{tex/chapter3.tex}
+
+% Conclusion
+\cleardoublepage{}
+\subfile{tex/conclusion.tex}
+
+% Print the glossaries
+\printglossaries
+\addcontentsline{toc}{chapter}{Acronimi}
+
+% Bibliography
+\bibliographystyle{unsrt}
+\bibliography{tex/bibliography}
+\end{document}

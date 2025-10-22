@@ -1,0 +1,314 @@
+\pdfminorversion=4
+\documentclass{beamer}
+\usetheme{Padova}
+% Include the following packages:
+\usepackage{mathtools}
+\usepackage{pgfpages}
+\pgfpagesuselayout{resize to}[a4paper,landscape,border shrink=5mm]
+
+\title{Progetto di un amplificatore di potenza in classe J in tecnologia
+	bipolare}
+\author{Laureando: Paolo Scaramuzza\\
+	\vspace*{0.25cm}
+	Relatore: Andrea Neviani\\
+	Correlatore: Andrea Bevilacqua}
+\date{\vspace*{0.25cm}12 Settembre 2016}
+
+\begin{document}
+%
+%% title
+\begin{frame}
+\maketitle
+\end{frame}
+
+\begin{frame}
+\frametitle{Contenuti}
+	\begin{itemize}
+		\vfill
+		\item Obiettivi e specifiche
+		\vfill
+		\item Classi di amplificatori
+		\vfill
+		\item Classe J: funzionamento
+		\vfill
+		\item Progetto e realizzazione
+		\vfill
+		\item Risultati
+		\vfill
+		\item Conclusioni e sviluppi futuri
+		\vfill
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Obiettivi e specifiche}
+
+\underline{Standard 5G:}
+	\begin{itemize}
+		\item 100x \emph{throughput} rispetto al 4G
+		\item 1milione utenti/$km^2$
+		\item mmWave ($10-73GHz$)
+		\item \emph{Beamforming} $\rightarrow$ \emph{phased array}
+	\end{itemize}
+
+\underline{Specifiche:}
+	\begin{itemize}
+		\item Tecnologia SiGe 350nm
+		\item Frequenza operativa: $10GHz$, banda $\geq 1GHz$
+		\item Potenza di uscita: 20dBm (100mW) su $50\Omega$
+		\item Lineare in ampiezza e fase
+		\item Massima efficenza possibile
+	\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}
+\frametitle{Classi di amplificatori}
+\vspace*{-0.5cm}
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.4\textwidth]{circuits/generalized_pa.png}
+\end{figure}
+\vfill
+\begin{columns}
+\begin{column}{0.5\textwidth}
+	\underline{Lineari:}
+
+	\begin{itemize}
+		\item Classi A, B, AB, C
+		\item $\eta_{max} \propto \frac{1}{\theta_c} $\\
+			\vspace{0.1cm}
+			$\rightarrow$ cala la $P_{out}$
+	\end{itemize}
+
+\end{column}
+\begin{column}{0.5\textwidth}
+	\underline{Switching:}
+
+	\begin{itemize}
+		\item Classi D, E, F
+		\item Distorsione elevata
+		\item Banda stretta
+	\end{itemize}
+
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+\begin{frame}
+\frametitle{Dalla classe B alla classe J}
+	\begin{itemize}
+		\item Classe B:
+			$\exists \theta \in [0, 2\pi) ~|~ v(\theta) = 0, ~v'(\theta) = 0 $\\
+			componenti parassiti $\rightarrow \eta_{max} < 78,5\%$
+		\vfill
+		\item Soluzione: incorporare i parassiti nel carico
+			\begin{itemize}
+				\item Per $\omega = \omega_0 \rightarrow Z_L$
+					resistiva e reattiva (induttiva)
+				\item Per $\omega = 2\omega_0 \rightarrow Z_L$
+					puramente reattiva (capacitiva)
+				\item $Z_L = 0$ a tutte le altre armoniche
+			\end{itemize}
+	\end{itemize}
+
+	\vspace*{-0.25cm}
+	\begin{figure}[h]
+		\centering
+		\includegraphics[width=0.4\textwidth]{images/I_V.png}
+	\end{figure}
+	\vfill
+\end{frame}
+
+\begin{frame}
+\frametitle{Classe J: carico}
+\begin{center}
+A componenti discreti o con linee di trasmissione
+\end{center}
+\vspace*{-0.5cm}
+\begin{figure}
+	\centering
+	\includegraphics[width=0.75\textwidth]{circuits/load_tx.pdf}
+\end{figure}
+
+\vspace*{-0.5cm}
+\begin{itemize}
+	\item Alla prima armonica: $Z_1 = R_L + j R_L $
+		\begin{itemize}
+			\item $C_0$ risuona con $L_{1p}$
+			\item $\omega_0 L_{1e} = R_L$
+		\end{itemize}
+	\item Alla seconda armonica: $Z_2 = -j \frac{3\pi}{8}R_L$
+		\begin{itemize}
+			\item $L_{1e},~ L_{1p} \approx$ circuito aperto
+			\item $C_0$ prevale
+		\end{itemize}
+	\item Armoniche successive: $C_0$ cortocircuito
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}
+\frametitle{Classe J: schema elettrico}
+\vspace*{-0.6cm}
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{circuits/final_schem.pdf}
+\end{figure}
+
+\begin{itemize}
+	\item Architettura differenziale
+		\begin{itemize}
+			\item Cancellazione delle armoniche di ordine pari sul carico
+			\item Meno distorsione e figura di rumore pi\`u bassa
+		\end{itemize}
+	\item Configurazione cascode
+		\begin{itemize}
+			\item Migliora la stabilit\`a
+			\item Maggiore $r_o$
+		\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Trasformatori}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+	\begin{center}
+		\underline{Trasformatore di ingresso}
+		\begin{figure}
+			\includegraphics[width=0.5\textwidth]{images/xfrm_in.png}
+		\end{figure}
+	\end{center}
+
+		\begin{itemize}
+			\item Adattamento in ingresso
+			\item $k = 0.65$
+			\item $Q_{pri} \approx 20,~ Q_{sec} \approx 10$
+		\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+	\begin{center}
+		\underline{Trasformatore di uscita}
+		\begin{figure}
+			\includegraphics[width=0.5\textwidth]{images/xfrm_out.png}
+		\end{figure}
+	\end{center}
+
+		\begin{itemize}
+			\item Sintesi del carico
+			\item $k = 0.75$
+			\item $Q_{pri} \approx 18,~ Q_{sec} \approx 22$
+		\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+\begin{frame}
+\frametitle{Risultati: potenza di uscita}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_pout27.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_pout80.png}
+\end{column}
+\end{columns}
+
+\begin{center}
+	\emph{1dB compression point} $ \rightarrow $ distorsione dominante
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Risultati: $G_p$ e \emph{AM-PM distortion}}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_gp.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_phase.png}
+\end{column}
+\end{columns}
+
+\begin{center}
+	Caratterizzano le non linearit\`a in ampiezza e fase
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Risultati: banda a 20dBm}
+\vspace*{-0.5cm}
+\begin{center}
+Stessa potenza di ingresso, diverso guadagno
+\end{center}
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_pout_fsweep.png}
+
+	\begin{center}
+		$T = 27^oC \rightarrow B_W \approx 2GHz$
+	\end{center}
+\end{column}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_pout_fsweep80.png}
+
+	\begin{center}
+		$T = 80^oC \rightarrow B_W \approx 1GHz$
+	\end{center}
+\end{column}
+\end{columns}
+
+\begin{center}
+	$B_{W,-3dB} \approx 4GHz$
+\end{center}
+\vfill
+\end{frame}
+
+\begin{frame}
+\frametitle{Risultati: power added efficiency}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_pae27.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+	\includegraphics[width=\textwidth]{images/real_pae80.png}
+\end{column}
+\end{columns}
+
+\begin{center}
+	Tiene conto anche della potenza in ingresso al PA
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusioni}
+
+\underline{Risultati:}
+\begin{itemize}
+	\item Potenza di uscita: $19 - 22dBm$
+	\item Buona linearit\`a
+	\item PAE $ \geq 32\%$ (comparabile con la classe B)
+	\item Banda: $2 - 4GHz$ (superiore alla classe B)
+\end{itemize}
+	\vfill
+
+\underline{Sviluppi futuri:}
+	\begin{itemize}
+		\item Realizzazione su silicio (\emph{tape-out:} 9 Settembre)
+		\item Incrementare la frequenza operativa a 30GHz
+		\item Diversa tecnologia:
+			\begin{itemize}
+				\item CMOS (pi\`u economica)
+				\item SiGe 130nm (migliori prestazioni)
+			\end{itemize}
+	\end{itemize}
+\vfill
+\end{frame}
+
+\end{document}
